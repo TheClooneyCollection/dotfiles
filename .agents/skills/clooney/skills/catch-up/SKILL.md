@@ -11,6 +11,6 @@ Cover only what happened after the user's last message. Use these parts in order
 2. **Pending:** what is pending or blocked.
 3. **Decision:** a decision the user must make, as one question with options.
 
-Use one or two sentences per part. Concise means shape and density. Do not restate messages the user can read directly, such as a secondary's replies in a chain; do not narrate tool calls. No preamble or closing.
+Use one or two sentences per part. Concise means shape and density. Do not restate messages the user can read directly, such as an interface's replies in a chain; do not narrate tool calls. No preamble or closing.
 
 "What are you doing / why is it slow" is not a catch-up: answer that first in one or two sentences, then continue the work.
