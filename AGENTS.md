@@ -23,7 +23,7 @@ Claude also loads this file in every project under `~`. The rules just below app
 
 ## tmux-agents install
 
-- tmux-agents is developed in `~/Source/Projects/tmux-agents`. `~/.local/share/tmux-agents` is the installed copy: a clean clone of https://github.com/TheClooneyCollection/tmux-agents checked out at the latest release tag (detached HEAD). It is not tracked by dotfiles; never edit or commit in it.
+- tmux-agents is developed in `~/Source/Projects/tmux-agents`. `~/.local/share/tmux-agents` is the installed copy: a clean clone of https://github.com/TheClooneyCollection/tmux-agents checked out detached at the newest commit under test (`main` or a mission branch, fetched as soon as it is committed). After a release it moves to the tag only if nothing newer is installed. It is not tracked by dotfiles; never edit or commit in it.
 - After each tmux-agents release, the agent that released it updates the installed copy (these `git -C` commands are the user's explicit exception to the no-`git -C` rule):
   1. `git -C ~/.local/share/tmux-agents fetch --tags`
   2. `git -C ~/.local/share/tmux-agents checkout vX.Y.Z`
