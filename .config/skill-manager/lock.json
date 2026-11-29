@@ -462,7 +462,7 @@
     "local": {
       "metadata": {},
       "skills": {
-        "claude-usage": {
+        "agents-usage": {
           "agents": [
             "claude"
           ],

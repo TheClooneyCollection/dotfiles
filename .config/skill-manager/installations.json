@@ -131,11 +131,11 @@
       },
       {
         "collection": "local",
-        "link": ".claude/skills/claude-usage",
-        "path": "claude-usage",
-        "skill": "claude-usage",
-        "source": ".agents/skills/local/claude-usage",
-        "symlink_target": "../../.agents/skills/local/claude-usage"
+        "link": ".claude/skills/agents-usage",
+        "path": "agents-usage",
+        "skill": "agents-usage",
+        "source": ".agents/skills/local/agents-usage",
+        "symlink_target": "../../.agents/skills/local/agents-usage"
       },
       {
         "collection": "local",
