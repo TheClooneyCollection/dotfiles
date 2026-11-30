@@ -3,7 +3,7 @@
 Separate responsibilities and make dependencies, concurrency and domain boundaries explicit.
 
 6. **View model or view state, by one test.** If it changes something, awaits or holds a dependency, it's a view model. If the same input always gives the same output, it's a view state: data plus pure methods. The view model builds the view states; the view only renders them. Swift: `@Observable @MainActor final class TodoListViewModel` builds `nonisolated struct TodoRowState: Equatable`.
-7. **Inject capabilities, not logic.** A capability is one function type (`fetchForecast`, `saveItems`); a `Dependencies` record groups them and makes no choices; a consumer takes only the functions it uses, not the whole application dependency record. A plain operation value may group those functions when they share one clear job and the consumer uses them all; otherwise pass the needed functions separately. Name the value by its full responsibility, keep its capabilities injected, and ask before adding an abstraction when the boundary is unclear. An interface only when several operations are always swapped together and a second real implementation exists. Conversion, rounding, formatting and sanitising are plain functions, never injected: there is nothing to swap. Swift: `typealias FetchForecast = @Sendable (City) async throws -> Forecast`; `SettingsOperations` can hold injected `load` and `save` functions, passed as `settingsOperations`; a `static func` for the pure part.
+7. **Inject capabilities, not logic.** A capability is one function type (`fetchForecast`, `saveItems`); a `Dependencies` record groups them and makes no choices; a consumer takes only the functions it uses, not the whole application dependency record. Functions that act on the same thing (fetch and submit orders, load and save a token) go in one plain operation value named for it; a consumer that uses only one of them takes that function alone. Name the value by its full responsibility, keep its capabilities injected, and ask before adding an abstraction when the boundary is unclear. An interface only when several operations are always swapped together and a second real implementation exists. Conversion, rounding, formatting and sanitising are plain functions, never injected: there is nothing to swap. Swift: `typealias FetchForecast = @Sendable (City) async throws -> Forecast`; `OrderOperations` holds injected `fetch` and `submit` functions, passed as `orderOperations`; a `static func` for the pure part.
 8. **Configuration is what deploys change; paths are code.** Base URL, API version and keys live in a configuration value passed inward; endpoint paths and query names are private constants in the endpoint builder. Tests pass `https://example.com` to prove nothing is hard-coded. Swift: `struct APIConfiguration { let baseURL: URL }`; `private enum Path { static let forecast = "v1/forecast" }`.
 9. **Say the concurrency contract out loud.** A type that crosses a thread, task or callback boundary declares that it is safe to, even where the compiler would infer it, so an unsafe field fails at the definition rather than at a distant use. Keep the toolchain's defaults until profiling asks for more. Swift: with main-actor default isolation, write `nonisolated` and `: Sendable` on every such type and on its extensions too (nested types and extensions don't inherit it); no `@concurrent` until profiling asks.
 10. **Each layer owns its failures, typed.** The client normalises transport, status and decode failures into its own error while retaining necessary diagnostics through boundary logging or necessary error metadata; the repository decides policy (drop a malformed item, fall back to cached data); the view model maps actionable failures to state. Treat intentional cancellation as lifecycle control, not a request failure the user must handle. Swift: a nested `enum Error: Swift.Error` and functions `throws(Error)`; keep cases payload-free unless needed, including for diagnostics, and preserve `Equatable` where useful for `#expect(throws:)`. Choose the diagnostic and cancellation mechanisms at the boundary; neither arbitrary underlying errors reaching the UI, a universal `.cancelled` case, nor a particular logging implementation is required.
@@ -29,23 +29,21 @@ Separate responsibilities and make dependencies, concurrency and domain boundari
 
     **Swift declaration order.** Within each property group, order by the length of the complete declaration line, excluding shared indentation, then alphabetically by property name for ties. Semantic group order and initialization dependencies or side effects take precedence; this sorting never applies to enum cases or executable statements. Initializer parameters and assignments follow property order, with no blank lines between parameters and one blank line between assignment groups. Group later setup by execution meaning. Call sites follow parameter order; parameter and property names may differ when their roles remain clear.
 
-    **Dependency lists.** A dependency list's typealiases, stored properties, initializer parameters and live wiring call site split into the same responsibility groups (remote API, credential storage, persisted data, clock and IDs), with the same group and item order in every list. Typealiases and properties put one blank line between groups; initializer parameters and call-site arguments keep no blank lines and show the groups by order alone.
+    **Dependency lists.** A dependency list's typealiases, stored properties, initializer parameters and live wiring call site split into the same responsibility groups (remote API, credential storage, persisted data, clock and IDs), with the same group and item order in every list. Order the groups short to long, then the items within each group, by declaration line, typealiases included. Typealiases and properties put one blank line between groups; initializer parameters and call-site arguments keep no blank lines and show the groups by order alone.
 
     ```swift
-    let fetchOrders: FetchOrders
-    let submitOrder: SubmitOrder
-
-    let loadToken: LoadToken
-    let saveToken: SaveToken
-
     let now: Now
+    let makeID: MakeID
+
+    let tokenStorage: TokenStorage
+
+    let orderOperations: OrderOperations
 
     init(
-        fetchOrders: @escaping FetchOrders,
-        submitOrder: @escaping SubmitOrder,
-        loadToken: @escaping LoadToken,
-        saveToken: @escaping SaveToken,
         now: @escaping Now,
+        makeID: @escaping MakeID,
+        tokenStorage: TokenStorage,
+        orderOperations: OrderOperations,
     )
     ```
 
