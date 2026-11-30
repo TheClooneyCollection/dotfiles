@@ -10,12 +10,43 @@ Separate responsibilities and make dependencies, concurrency and domain boundari
 11. **Validate where the value is made, then trust it.** A domain initialiser checks ranges (an age of 13 to 120 on a sign-up form); decoding routes through that initialiser, since a synthesised decoder skips it; mappers reject instead of coerce. No re-checks downstream. A separate wire type is optional when the wire shape matches the model one to one and decoding still runs the validating initialiser. Swift: a custom `init(from decoder:)` that calls the throwing `init`; a whole-match regex before `Decimal(string:)`, which reads `"12abc"` as 12.
 12. **Precision-bearing values use a decimal type, parsed from strings.** Money is the common case. A price, a dose, a measured weight: anything a user types or a server sends as a string to protect precision. Wire types carry the string; user text is parsed with its locale; the domain holds a decimal, never a binary float; rounding is one explicit domain operation with a named mode. Swift: `Decimal`, `Decimal(string:)`, one `rounded(decimals:mode:)` helper.
 13. **Boundary conversion earns its types.** Keep wire-format logic in the network or serialization layer; domain types need not adopt API encoding concerns. Avoid a second enum that mechanically mirrors domain cases solely to serialize them: custom encoding alone is not an independent responsibility. For one bespoke request format, encode in the request DTO. When deliberately choosing a shared multi-type field representation, use a format-shaped value rather than business-shaped cases; this choice needs neither hypothetical reuse nor a universal JSON abstraction. Implement only supported cases needed now, without speculative protocols or type erasure. Swift: either a request DTO's `encode(to:)`, or an `Encodable` wire value with `string`, `array`, `number` and `null` cases. A private domain extension in the network-layer file can convert to that value; the DTO stores it and uses synthesized encoding. Use wire DTO enums when they have an independent responsibility; the format-shaped value is optional.
-14. **Make meaning visible at the boundary.** Types, fields, functions and boundaries should reveal what a value means, who owns it and why values travel together, without positional guesswork or reading implementation. Use named values for cohesive multi-value boundary payloads; keep distinct domain operations distinct and domain payloads separate from wire DTOs. Lightweight local cases can use labelled tuples or typealiases; wrap values for meaning, not merely to reduce argument count. Swift: `Submit = @Sendable (AnswerSubmission) async throws -> SessionStep`, with immutable named `answer`, `questionID` and `sessionID` fields, instead of three positional arguments; a separate request DTO owns the wire representation.
+14. **Make meaning visible at the boundary.** Types, fields, functions and boundaries should reveal what a value means, who owns it and why values travel together, without positional guesswork or reading implementation. Use named values for cohesive multi-value boundary payloads; keep distinct domain operations distinct and domain payloads separate from wire DTOs. An injected function type with more than one input takes one named request struct, since closure types cannot carry argument labels; a single input stays positional. Elsewhere, lightweight local cases can use labelled tuples or typealiases; wrap values for meaning, not merely to reduce argument count. Swift: `Submit = @Sendable (AnswerSubmission) async throws -> SessionStep`, with immutable named `answer`, `questionID` and `sessionID` fields, instead of three positional arguments; a separate request DTO owns the wire representation.
+
+    ```swift
+    // Not: typealias FetchOrders = @Sendable (AccessToken, Account, DateInterval) async throws(APIError) -> [Order]
+    typealias FetchOrders = @Sendable (FetchOrdersRequest) async throws(APIError) -> [Order]
+
+    nonisolated struct FetchOrdersRequest: Sendable {
+        let account: Account
+        let token: AccessToken
+        let period: DateInterval
+    }
+    ```
 
     **Explicit argument labels.** Always give functions and initializers explicit external argument labels, including the first parameter; never use `_` to omit one in an API you own. Choose the function name and labels together so the call reveals the operation and each argument's role; a vague `id` or `value` is not enough when it hides the domain meaning. Swift: `func begin(sessionID: SessionID, resuming: Bool) async`, called as `begin(sessionID: id, resuming: true)`. Preserve and document signatures required by external protocols or overrides; label your own helpers explicitly. Swift closure function types and calls through function values cannot carry external argument labels; an ignored closure input or pattern `_` is not an omitted declaration label. Use the named boundary payload above when positional inputs hide their meaning.
 
 15. **Group by responsibility.** Group properties and methods by their shared job, not by mutability, access level or type. Keep declarations within each property group adjacent with one blank line between groups, and related methods adjacent. Names explain groups; add no section comments when the stages or groups are already clear. Inside functions and computed properties, use one blank line between meaningful stages: early exits, preparation, work or effects, and the final return. Separate a final return from preceding work; a trivial single-stage accessor needs no artificial sections. Keep one operation's statements, related branches and cohesive UI composition together. In tests, separate setup, action and assertions; a multi-step flow groups each action with its observations rather than separating all actions from all assertions.
 
     **Swift declaration order.** Within each property group, order by the length of the complete declaration line, excluding shared indentation, then alphabetically by property name for ties. Semantic group order and initialization dependencies or side effects take precedence; this sorting never applies to enum cases or executable statements. Initializer parameters and assignments follow property order, with no blank lines between parameters and one blank line between assignment groups. Group later setup by execution meaning. Call sites follow parameter order; parameter and property names may differ when their roles remain clear.
+
+    **Dependency lists.** A dependency list's typealiases, stored properties, initializer parameters and live wiring call site split into the same responsibility groups (remote API, credential storage, persisted data, clock and IDs), with the same group and item order in every list. Typealiases and properties put one blank line between groups; initializer parameters and call-site arguments keep no blank lines and show the groups by order alone.
+
+    ```swift
+    let fetchOrders: FetchOrders
+    let submitOrder: SubmitOrder
+
+    let loadToken: LoadToken
+    let saveToken: SaveToken
+
+    let now: Now
+
+    init(
+        fetchOrders: @escaping FetchOrders,
+        submitOrder: @escaping SubmitOrder,
+        loadToken: @escaping LoadToken,
+        saveToken: @escaping SaveToken,
+        now: @escaping Now,
+    )
+    ```
 
 16. **Name projections; keep decisions explicit.** When case matching only extracts a value, put a named computed property on the enum and use it at the call site. Swift: `state.loadedItems` uses a `switch` inside the projection, returning the associated items for the matching case and `nil` otherwise. Keep `guard case` for validating an allowed action, unwrapping values needed together or exiting early; keep exhaustive `switch` for choosing behaviour. Optional projections and Boolean flags do not replace behavioural pattern matching.
