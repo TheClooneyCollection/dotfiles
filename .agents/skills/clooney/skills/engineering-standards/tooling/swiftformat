@@ -1,0 +1,32 @@
+# SwiftFormat (nicklockwood/SwiftFormat) owns layout; SwiftLint checks the rest.
+# Manual tool only: run ./scripts/format.sh or ./scripts/lint.sh.
+
+--swift-version 6.2
+--exclude build,DerivedData,*.xcodeproj
+
+--indent 4
+--max-width 100
+--ifdef no-indent
+--header ignore
+--import-grouping testable-last
+--ranges no-space
+
+# layout.md rule 17: each level visible, one item per line, trailing commas.
+--trailing-commas always
+--wrap-arguments before-first
+--wrap-parameters before-first
+--wrap-collections before-first
+--wrap-type-aliases before-first
+--allow-partial-wrapping false
+--wrap-conditions before-first
+--guard-else next-line
+--closing-paren balanced
+--call-site-paren balanced
+--wrap-return-type never
+--wrap-effects never
+
+# Needed by the guide, or fights it.
+--disable redundantSelf,unusedArguments
+
+# Off by default in SwiftFormat; each one holds a layout.md or structure.md rule.
+--enable blankLinesAfterGuardStatements,wrapConditionalBodies,wrapLoopBodies,wrapEnumCases,wrapSwitchCases,wrapMultilineConditionalAssignment,blankLineAfterSwitchCase,sortTypealiases

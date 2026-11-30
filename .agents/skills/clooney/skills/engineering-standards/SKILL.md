@@ -21,6 +21,7 @@ Principle first, then the Swift form as one example; in another language, use it
 - Read [layout.md](references/layout.md) when formatting multiline conditions, arguments, parameters or nested calls.
 - Read [screen-state.md](references/screen-state.md) when deriving screen state, formatting values, guarding async actions, extracting components or documenting escape hatches.
 - Read [tests.md](references/tests.md) when choosing test boundaries, recording fixture provenance, covering screen states offline or verifying request wire output.
+- Read [tooling/README.md](tooling/README.md) when adding SwiftFormat, SwiftLint or the style lint scripts to a Swift project, suppressing a style finding, or changing the tooling. Change the tooling in this folder first, then copy it into projects.
 
 ## Done
 
