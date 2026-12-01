@@ -1,3 +1,6 @@
+// From the engineering-standards skill: https://github.com/TheClooneyCollection/skills/tree/main/skills/engineering-standards/tooling
+// Change it there first, then copy it into projects.
+
 import Foundation
 import StyleLintCore
 import Testing
@@ -17,6 +20,8 @@ import Testing
     extension Hidden { func hiddenExtension() {} }
     protocol Requirement { func required() }
     struct Witness: Requirement { func required() {} }
+    struct V: CustomStringConvertible { var description: String { "" } }
+    struct LocalComputed { var localValue: Int { 1 } }
     @main struct Entry { static func main() {} }
     struct Service {
         typealias Action = () -> Void
@@ -70,6 +75,7 @@ import Testing
     let messages = result.findings.map(\.message).joined(separator: "\n")
     #expect(messages.contains("localHelper"))
     #expect(messages.contains("LocalType"))
+    #expect(messages.contains("localValue"))
     for name in [
         "testOnlyHelper",
         "sharedHelper",
@@ -80,6 +86,7 @@ import Testing
         "fromTests",
         "hiddenExtension",
         "required()",
+        "description",
         "Entry",
         "main()",
     ] {
@@ -121,7 +128,7 @@ import Testing
 ])
 func unusableIndexExplainsHowToRebuild(error: IndexAnalysisError) {
     let message = "\(error)"
-    #expect(message.contains("run scripts/lint.sh, or set STYLE_INDEX_STORE"))
+    #expect(message.contains("run scripts/style-check.sh, or set STYLE_INDEX_STORE"))
     switch error {
     case let .missingStore(path),
          let .unindexedFile(path),

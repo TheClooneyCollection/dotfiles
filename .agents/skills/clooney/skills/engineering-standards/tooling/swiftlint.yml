@@ -1,3 +1,6 @@
+# From the engineering-standards skill: https://github.com/TheClooneyCollection/skills/tree/main/skills/engineering-standards/tooling
+# Change it there first, then copy it into projects.
+
 # Manual tool only: run ./scripts/lint.sh. Not wired into the Xcode build.
 # SwiftFormat (.swiftformat) owns layout; SwiftLint checks the rest.
 
@@ -65,7 +68,7 @@ cyclomatic_complexity:
   warning: 6
   error: 10
 
-# Allows Currency.Error.OutOfRange style payload types.
+# Allows Parser.Error.UnexpectedToken style payload types.
 nesting:
   type_level: 2
 

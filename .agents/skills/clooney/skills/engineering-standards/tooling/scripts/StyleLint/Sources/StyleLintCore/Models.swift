@@ -1,3 +1,6 @@
+// From the engineering-standards skill: https://github.com/TheClooneyCollection/skills/tree/main/skills/engineering-standards/tooling
+// Change it there first, then copy it into projects.
+
 import Foundation
 
 public enum Severity: String, Codable, Sendable { case error, advisory }

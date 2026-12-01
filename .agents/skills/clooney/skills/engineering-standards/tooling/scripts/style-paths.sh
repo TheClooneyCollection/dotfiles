@@ -1,4 +1,6 @@
 #!/bin/sh
+# From the engineering-standards skill: https://github.com/TheClooneyCollection/skills/tree/main/skills/engineering-standards/tooling
+# Change it there first, then copy it into projects.
 set -eu
 cd "$(dirname "$0")/.."
 # Print whitespace-separated source roots. Paths with spaces are unsupported.

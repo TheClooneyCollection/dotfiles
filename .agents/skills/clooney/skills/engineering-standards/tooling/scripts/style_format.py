@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Part of the engineering-standards skill.
+"""From the engineering-standards skill: https://github.com/TheClooneyCollection/skills/tree/main/skills/engineering-standards/tooling
+Change it there first, then copy it into projects.
 
-The upstream skill copy is the source of truth; make edits upstream, then sync.
 Only fixes deterministic whitespace and independent literal property groups.
 Use --check to report proposed changes without writing any files.
 """

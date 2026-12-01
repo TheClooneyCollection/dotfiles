@@ -1,3 +1,6 @@
+// From the engineering-standards skill: https://github.com/TheClooneyCollection/skills/tree/main/skills/engineering-standards/tooling
+// Change it there first, then copy it into projects.
+
 import Foundation
 import IndexStoreDB
 import SwiftSyntax
@@ -76,7 +79,10 @@ public func indexStoreFindings(
             guard
                 occurrence.symbol.kind != .parameter,
                 !occurrence.roles.contains(.implicit),
-                !occurrence.relations.contains(where: { $0.roles.contains(.overrideOf) }),
+                // Accessors inherit the owning property's visibility and witness role.
+                !occurrence.relations.contains(where: {
+                    !$0.roles.intersection([.overrideOf, .accessorOf]).isEmpty
+                }),
                 let declaration = indexedDeclaration(file: file, occurrence: occurrence),
                 isInternalDeclaration(node: declaration, hiddenTypes: hiddenTypes)
             else {
@@ -185,7 +191,7 @@ public enum IndexAnalysisError: Error, CustomStringConvertible {
     case staleFile(String)
 
     public var description: String {
-        let recovery = "Rebuild the index: run scripts/lint.sh, or set STYLE_INDEX_STORE to a fresh index store."
+        let recovery = "Rebuild the index: run scripts/style-check.sh, or set STYLE_INDEX_STORE to a fresh index store."
         switch self {
         case .toolchainUnavailable:
             return "Swift toolchain unavailable."

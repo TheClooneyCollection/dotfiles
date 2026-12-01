@@ -1,3 +1,6 @@
+# From the engineering-standards skill: https://github.com/TheClooneyCollection/skills/tree/main/skills/engineering-standards/tooling
+# Change it there first, then copy it into projects.
+
 # Tests only: allow short names like `a` and `b` in equality checks.
 identifier_name:
   min_length: 1

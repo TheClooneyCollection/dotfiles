@@ -6,7 +6,7 @@ Build and review app code with standards for simple objects, single responsibili
 
 **Use it:** when designing app architecture, wiring dependencies, writing view models or view states, mapping network data and errors, applying code layout conventions, or reviewing code against these standards.
 
-**Needs:** Nothing to install for the rules. The optional style tooling needs SwiftFormat, SwiftLint, Python 3 and a Swift 6.2 toolchain. Test shape, doubles, factories and fixtures follow the `behavior-tests` skill.
+**Needs:** Nothing to install for the rules. The standard tooling needs SwiftFormat and SwiftLint; the custom style scripts also need Python 3 and a Swift 6.2 toolchain. Test shape, doubles, factories and fixtures follow the `behavior-tests` skill.
 
 ## Files
 
@@ -15,4 +15,4 @@ Build and review app code with standards for simple objects, single responsibili
 - [references/layout.md](references/layout.md): rule 17 for multiline conditions, arguments, parameters and nested calls.
 - [references/screen-state.md](references/screen-state.md): rules 18–23 for screen state and presentation.
 - [references/tests.md](references/tests.md): rules 24–28 for test boundaries, fixtures, offline coverage and wire output.
-- [tooling/](tooling/README.md): SwiftFormat and SwiftLint configs plus style lint scripts that check these rules, with setup and suppression syntax.
+- [tooling/](tooling/README.md): separate standard-tool and custom style-script entries, with setup and suppression syntax.

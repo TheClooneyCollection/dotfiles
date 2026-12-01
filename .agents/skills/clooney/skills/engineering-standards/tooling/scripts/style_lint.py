@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Part of the engineering-standards skill.
+"""From the engineering-standards skill: https://github.com/TheClooneyCollection/skills/tree/main/skills/engineering-standards/tooling
+Change it there first, then copy it into projects.
 
-The upstream skill copy is the source of truth; make edits upstream, then sync.
 Conservative lexical checks, not a Swift type checker. Review diagnostics before
 refactoring. Comments and strings are masked; regex literals are unsupported.
 

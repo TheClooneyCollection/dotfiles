@@ -1,4 +1,8 @@
-"""Behavior tests for the engineering-standards skill's local script copies."""
+"""Behavior tests for the style scripts.
+
+From the engineering-standards skill: https://github.com/TheClooneyCollection/skills/tree/main/skills/engineering-standards/tooling
+Change it there first, then copy it into projects.
+"""
 import json
 import subprocess
 import sys
