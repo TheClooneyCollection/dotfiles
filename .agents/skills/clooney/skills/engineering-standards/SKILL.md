@@ -17,7 +17,7 @@ Principle first, then the Swift form as one example; in another language, use it
 
 ## Reference
 
-- Read [structure.md](references/structure.md) when separating view models from view states, wiring dependencies, defining configuration, concurrency, validation and error boundaries, choosing request serialization or boundary payloads, naming functions and their argument labels, grouping members and function stages, or choosing enum projections versus behavioural pattern matching.
+- Read [structure.md](references/structure.md) when organizing files by concept, separating view models from view states, narrowing per-view-model dependencies, wiring dependencies, configuring UIKit views, defining configuration, concurrency, validation and error boundaries, choosing request serialization or boundary payloads, naming functions and their argument labels, grouping members and function stages, or choosing enum projections versus behavioural pattern matching.
 - Read [layout.md](references/layout.md) when formatting multiline conditions, arguments, parameters or nested calls.
 - Read [screen-state.md](references/screen-state.md) when deriving screen state, formatting values, guarding async actions, extracting components or documenting escape hatches.
 - Read [tests.md](references/tests.md) when choosing test boundaries, recording fixture provenance, covering screen states offline or verifying request wire output.
