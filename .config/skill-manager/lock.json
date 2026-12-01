@@ -27,7 +27,7 @@
     "clooney": {
       "metadata": {
         "LICENSE": {
-          "commit": "bfb00f4be049080940104e3894543c1370ce312b",
+          "commit": "1f45a07e4c9f1e42dbcce631a05b79165065f39e",
           "fingerprint": {
             "executable": false,
             "sha256": "9eebe8ab42f3f2a4f76660abd042782336baa03912f2aae62b661b1b15444cad"
@@ -41,7 +41,7 @@
             "codex",
             "codex-2nd"
           ],
-          "commit": "bfb00f4be049080940104e3894543c1370ce312b",
+          "commit": "1f45a07e4c9f1e42dbcce631a05b79165065f39e",
           "files": {
             "README.md": {
               "executable": false,
@@ -59,7 +59,7 @@
             "codex",
             "codex-2nd"
           ],
-          "commit": "bfb00f4be049080940104e3894543c1370ce312b",
+          "commit": "1f45a07e4c9f1e42dbcce631a05b79165065f39e",
           "files": {
             "README.md": {
               "executable": false,
@@ -85,7 +85,7 @@
             "codex",
             "codex-2nd"
           ],
-          "commit": "bfb00f4be049080940104e3894543c1370ce312b",
+          "commit": "1f45a07e4c9f1e42dbcce631a05b79165065f39e",
           "files": {
             "README.md": {
               "executable": false,
@@ -103,7 +103,7 @@
             "codex",
             "codex-2nd"
           ],
-          "commit": "bfb00f4be049080940104e3894543c1370ce312b",
+          "commit": "1f45a07e4c9f1e42dbcce631a05b79165065f39e",
           "files": {
             "README.md": {
               "executable": false,
@@ -121,7 +121,7 @@
             "codex",
             "codex-2nd"
           ],
-          "commit": "bfb00f4be049080940104e3894543c1370ce312b",
+          "commit": "1f45a07e4c9f1e42dbcce631a05b79165065f39e",
           "files": {
             "README.md": {
               "executable": false,
@@ -143,7 +143,7 @@
             "codex",
             "codex-2nd"
           ],
-          "commit": "bfb00f4be049080940104e3894543c1370ce312b",
+          "commit": "1f45a07e4c9f1e42dbcce631a05b79165065f39e",
           "files": {
             "README.md": {
               "executable": false,
@@ -161,7 +161,7 @@
             "codex",
             "codex-2nd"
           ],
-          "commit": "bfb00f4be049080940104e3894543c1370ce312b",
+          "commit": "1f45a07e4c9f1e42dbcce631a05b79165065f39e",
           "files": {
             "README.md": {
               "executable": false,
@@ -191,7 +191,7 @@
             "codex",
             "codex-2nd"
           ],
-          "commit": "bfb00f4be049080940104e3894543c1370ce312b",
+          "commit": "1f45a07e4c9f1e42dbcce631a05b79165065f39e",
           "files": {
             "README.md": {
               "executable": false,
@@ -211,7 +211,7 @@
             },
             "references/structure.md": {
               "executable": false,
-              "sha256": "51b70ceaad06639c8123f15109ca00f9209477552c083614fe0fecd9fe25642b"
+              "sha256": "bc738c741dd37c0cd8bccaf14041774bdbbcff961c0b07a022a7a2e4ff1728b7"
             },
             "references/tests.md": {
               "executable": false,
@@ -283,15 +283,15 @@
             },
             "tooling/scripts/style_format.py": {
               "executable": false,
-              "sha256": "0ba729dd627cf7ea36c0b933f465fa5271497ba23f3965cd1f6164944488cfce"
+              "sha256": "ce38177bfc1acd48fd65c2c737b0e0acc2c50b009b7fa86c5591c1169cec342d"
             },
             "tooling/scripts/style_lint.py": {
               "executable": false,
-              "sha256": "cfe45ae3080ab69ab31144abde0ce9fbcb403dfac811e7b9fe4b71dedabee4bd"
+              "sha256": "1a48548573ecbae3c4ff4d78e727424a2db728910b58a0d5bdc6905a69a8ade1"
             },
             "tooling/scripts/test_style.py": {
               "executable": false,
-              "sha256": "4f78526f9477a2bcffb6e557ec5b31cb6b4c02fdea3d3003b01fc3e1b5656cd0"
+              "sha256": "10a1fb01c59a5df535bf12c8dca2faa9270fb4133f95526f2c978d8d0099194b"
             },
             "tooling/swiftformat": {
               "executable": false,
@@ -313,7 +313,7 @@
             "codex",
             "codex-2nd"
           ],
-          "commit": "bfb00f4be049080940104e3894543c1370ce312b",
+          "commit": "1f45a07e4c9f1e42dbcce631a05b79165065f39e",
           "files": {
             "README.md": {
               "executable": false,
@@ -335,7 +335,7 @@
             "codex",
             "codex-2nd"
           ],
-          "commit": "bfb00f4be049080940104e3894543c1370ce312b",
+          "commit": "1f45a07e4c9f1e42dbcce631a05b79165065f39e",
           "files": {
             "README.md": {
               "executable": false,
@@ -353,7 +353,7 @@
             "codex",
             "codex-2nd"
           ],
-          "commit": "bfb00f4be049080940104e3894543c1370ce312b",
+          "commit": "1f45a07e4c9f1e42dbcce631a05b79165065f39e",
           "files": {
             "README.md": {
               "executable": false,
@@ -479,7 +479,7 @@
             "codex",
             "codex-2nd"
           ],
-          "commit": "bfb00f4be049080940104e3894543c1370ce312b",
+          "commit": "1f45a07e4c9f1e42dbcce631a05b79165065f39e",
           "files": {
             "README.md": {
               "executable": false,
@@ -497,7 +497,7 @@
             "codex",
             "codex-2nd"
           ],
-          "commit": "bfb00f4be049080940104e3894543c1370ce312b",
+          "commit": "1f45a07e4c9f1e42dbcce631a05b79165065f39e",
           "files": {
             "README.md": {
               "executable": false,
@@ -515,7 +515,7 @@
             "codex",
             "codex-2nd"
           ],
-          "commit": "bfb00f4be049080940104e3894543c1370ce312b",
+          "commit": "1f45a07e4c9f1e42dbcce631a05b79165065f39e",
           "files": {
             "README.md": {
               "executable": false,
@@ -533,7 +533,7 @@
             "codex",
             "codex-2nd"
           ],
-          "commit": "bfb00f4be049080940104e3894543c1370ce312b",
+          "commit": "1f45a07e4c9f1e42dbcce631a05b79165065f39e",
           "files": {
             "README.md": {
               "executable": false,

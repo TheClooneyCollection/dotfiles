@@ -57,6 +57,34 @@ default:
         self.assertIn('let a = 1\n    let longer = 12\n\n    let z',result)
         self.assertEqual(result,format_source(result))
 
+    def test_property_order_uses_name_length_then_name_not_declaration_length(self):
+        for first, second in [
+            ('let category: String', 'let entryCount: Int'),
+            ('let aa: String', 'let bb: Int'),
+        ]:
+            with self.subTest(first=first, second=second):
+                ordered = f'struct Example {{\n    {first}\n    {second}\n}}\n'
+                reversed_source = f'struct Example {{\n    {second}\n    {first}\n}}\n'
+                self.assertNotIn('property-order', rules(ordered))
+                findings = [f for f in lint_sources({'Example.swift': reversed_source}) if f.rule == 'property-order']
+                self.assertEqual([(2, 'Order this group by name length, then name.')], [(f.line, f.message) for f in findings])
+                self.assertEqual(ordered, format_source(ordered))
+                self.assertEqual(reversed_source, format_source(reversed_source))
+
+    def test_literal_property_fix_uses_name_length_then_name_and_passes_lint(self):
+        for first, second in [
+            ('let category = 123456789', 'let entryCount = 1'),
+            ('let aa = 123456789', 'let bb = 1'),
+        ]:
+            with self.subTest(first=first, second=second):
+                ordered = f'struct Example {{\n    {first}\n    {second}\n}}\n'
+                source = f'struct Example {{\n    {second}\n    {first}\n}}\n'
+                self.assertIn('property-order', rules(source))
+                result = format_source(source)
+                self.assertEqual(ordered, result)
+                self.assertNotIn('property-order', rules(result))
+                self.assertEqual(result, format_source(result))
+
     def test_dependencies_side_effects_attributes_comments_and_locals_are_preserved(self):
         for body in ['    let longer = make()\n    let a = 1', '    let longer = 1\n    let a = longer', '    @Published\n    var longer = 1\n    var a = 2', '    // Reason belongs to longer.\n    let longer = 1\n    let a = 2']:
             source = 'struct Example {\n'+body+'\n}\n'

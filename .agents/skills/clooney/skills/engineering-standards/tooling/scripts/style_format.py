@@ -20,7 +20,7 @@ def format_source(source):
         if first and lines[first-1].lstrip().startswith(('//', '/*', '*')):
             continue
         if sortable(group) and all('=' in line and re.search(r'\blet\b', line) for _, _, line in group):
-            ordered = sorted(group, key=lambda p:(len(p[2].strip()),p[1]))
+            ordered = sorted(group, key=lambda p:(len(p[1]),p[1]))
             original = lines[:]
             for (index, _, _), (old_index, _, _) in zip(group, ordered):
                 lines[index] = original[old_index]

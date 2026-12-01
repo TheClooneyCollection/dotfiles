@@ -269,7 +269,7 @@ def lint_sources(sources, test_suffix="Tests"):
                     if any(call.search(c) for c in production.values()):
                         emit(path, code, match.start(), 'bool-param', f'Review action-selecting Boolean {label}.')
         for group in property_groups(source):
-            # Directive text must not change declaration lengths or literal checks.
+            # Directive text must not change literal checks.
             clean_group = []
             for index, name, text in group:
                 comments = []
@@ -278,8 +278,8 @@ def lint_sources(sources, test_suffix="Tests"):
                     text = text[:-(len(comments[0][1])+2)].rstrip()
                 clean_group.append((index, name, text))
             group = clean_group
-            if sortable(group) and group != sorted(group, key=lambda p:(len(p[2].strip()),p[1])):
-                findings.append(Finding(path, group[0][0]+1, 'property-order', 'Order this group by declaration length, then name.'))
+            if sortable(group) and group != sorted(group, key=lambda p:(len(p[1]),p[1])):
+                findings.append(Finding(path, group[0][0]+1, 'property-order', 'Order this group by name length, then name.'))
         for pattern, rule, message in [
             (r'^\s*\}\)', 'stacked-closings', 'Give the closure and call separate closing lines.'),
             (r'\b(?:struct|enum|class|actor)\s+\w+[^\n{}]*\{[^\n{}]+\}', 'one-line-type-body', 'Expand the type body.'),
