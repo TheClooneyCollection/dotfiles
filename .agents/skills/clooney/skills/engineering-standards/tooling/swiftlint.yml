@@ -26,7 +26,7 @@ opt_in_rules:
   - multiline_parameters
   - multiline_parameters_brackets
   - multiline_literal_brackets
-  - multiline_function_chains
+  - multiline_function_chains      # Calls only; property chains and final argument expansion need review
   - prefer_condition_list
   # structure.md 15: stage gaps
   - let_var_whitespace

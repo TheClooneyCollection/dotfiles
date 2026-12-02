@@ -7,7 +7,7 @@ Use --check to report proposed changes without writing any files.
 """
 import argparse
 import re
-from style_lint import directive_lines, mask, property_groups, sortable, stage_insertions, swift_files
+from style_lint import directive_lines, mask, ordered_names, property_groups, sortable, stage_insertions, swift_files
 
 
 def format_source(source):
@@ -20,7 +20,8 @@ def format_source(source):
         if first and lines[first-1].lstrip().startswith(('//', '/*', '*')):
             continue
         if sortable(group) and all('=' in line and re.search(r'\blet\b', line) for _, _, line in group):
-            ordered = sorted(group, key=lambda p:(len(p[1]),p[1]))
+            names = ordered_names([p[1] for p in group])
+            ordered = sorted(group, key=lambda p: names.index(p[1]))
             original = lines[:]
             for (index, _, _), (old_index, _, _) in zip(group, ordered):
                 lines[index] = original[old_index]

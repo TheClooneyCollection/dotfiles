@@ -11,7 +11,7 @@ Build and review app code with standards for simple objects, single responsibili
 ## Files
 
 - [SKILL.md](SKILL.md): five core rules, reference pointers and the completion check.
-- [references/structure.md](references/structure.md): rules 6–16 for structure, dependencies, serialization, semantic payloads, explicit argument labels, grouping and enum projections.
+- [references/structure.md](references/structure.md): rules 6–16 for structure, dependencies, serialization, semantic payloads, explicit argument labels, one signature per use case, name ordering, init alignment with property groups and local ordering exceptions, required app-source parameters and test defaults, grouping and enum projections.
 - [references/layout.md](references/layout.md): rule 17 for multiline conditions, arguments, parameters and nested calls.
 - [references/screen-state.md](references/screen-state.md): rules 18–23 for screen state and presentation.
 - [references/tests.md](references/tests.md): rules 24–28 for test boundaries, fixtures, offline coverage and wire output.

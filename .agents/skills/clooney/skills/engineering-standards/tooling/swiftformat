@@ -29,7 +29,8 @@
 --wrap-effects never
 
 # Needed by the guide, or fights it.
---disable redundantSelf,unusedArguments
+# Consecutive multiline guards retain the gaps required by multiline-statement-spacing.
+--disable redundantSelf,unusedArguments,blankLinesAfterGuardStatements
 
 # Off by default in SwiftFormat; each one holds a layout.md or structure.md rule.
---enable blankLinesAfterGuardStatements,wrapConditionalBodies,wrapLoopBodies,wrapEnumCases,wrapSwitchCases,wrapMultilineConditionalAssignment,blankLineAfterSwitchCase,sortTypealiases
+--enable wrapConditionalBodies,wrapLoopBodies,wrapEnumCases,wrapSwitchCases,wrapMultilineConditionalAssignment,blankLineAfterSwitchCase,sortTypealiases

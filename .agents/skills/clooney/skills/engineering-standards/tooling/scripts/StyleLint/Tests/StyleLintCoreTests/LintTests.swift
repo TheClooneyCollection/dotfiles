@@ -1,4 +1,5 @@
-// From the engineering-standards skill: https://github.com/TheClooneyCollection/skills/tree/main/skills/engineering-standards/tooling
+// From the engineering-standards skill:
+// https://github.com/TheClooneyCollection/skills/tree/main/skills/engineering-standards/tooling
 // Change it there first, then copy it into projects.
 
 import Foundation
@@ -327,4 +328,275 @@ func invalidOrUnmatchedRangesAreReported(directive: String) {
     #expect(external(source: source, rule: "single-use-internal").isEmpty)
     #expect(external(source: "struct Entry {}", lines: [1], rule: "single-use-internal")
         .first?.severity == .error)
+}
+
+@Test func multiConditionLayoutAcceptsSeparateLevelsAndNestedCommas() {
+    let lists = [
+        "let a,\n    let b",
+        "case let .loaded(a, b) = state,\n    ready",
+        "let pair = (a, b),\n    pair.0 > 0",
+        "let value = Dictionary<String, Int>(),\n    ready",
+        "call(a: 1, b: 2),\n    ready",
+        "text == \",{}\",\n    ready",
+        "items.contains(where: { a, b in a == b }),\n    ready",
+        "(items.contains { value in\n        value.isReady\n    }),\n    ready",
+        "let a, // first input\n    let b // second input",
+        "#available(iOS 17, macOS 14, *),\n    ready",
+    ]
+    for list in lists {
+        for keyword in ["guard", "if", "while"] {
+            let opening = keyword == "guard" ? "else {" : "{"
+            let source = "\(keyword) // reason\n    \(list)\n\(opening) // body\n    return\n}"
+            #expect(check(source: source, rule: "condition-layout").isEmpty, "\(source)")
+            // Ensure each fixture really parses as multiple conditions, not a
+            // single condition followed by an accidentally parsed body.
+            let compact = "\(keyword) \(list)\n\(opening)\n    return\n}"
+            #expect(
+                check(source: compact, rule: "condition-layout").map(\.line) == [1],
+                "\(compact)",
+            )
+        }
+    }
+    let chain = "if ready {\n    act()\n} else if\n    let a,\n    let b\n{\n    act()\n}"
+    #expect(check(source: chain, rule: "condition-layout").isEmpty)
+}
+
+@Test func singleConditionsAndTheirNestedCommasAreUnchanged() {
+    for condition in [
+        "ready",
+        "let a",
+        "case let .loaded(a, b) = state",
+        "(a, b) == pair",
+        "let x = Dictionary<String, Int>()",
+        "call(a: 1, b: 2)",
+        "items.contains(where: { a, b in a == b })",
+        "text == \",{}\"",
+        "#available(iOS 17, macOS 14, *)",
+    ] {
+        for keyword in ["guard", "if", "while"] {
+            let opening = keyword == "guard" ? "else {" : "{"
+            #expect(check(
+                source: "\(keyword) \(condition) \(opening) return }",
+                rule: "condition-layout",
+            ).isEmpty)
+        }
+    }
+    #expect(check(
+        source: "// if a, b {}\nlet text = \"while a, b {}\"",
+        rule: "condition-layout",
+    ).isEmpty)
+}
+
+@Test func multiConditionLayoutReportsOneFindingAtKeyword() {
+    for source in [
+        "guard let a, let b else { return }",
+        "if let a, let b { act() }",
+        "while a, b { act() }",
+        "guard let a,\n    let b\nelse {\n    return\n}",
+        "guard\n    let a, let b\nelse {\n    return\n}",
+        "guard\nlet a,\nlet b\nelse {\n    return\n}",
+        "guard\n    let a,\n      let b\nelse {\n    return\n}",
+        "guard\n    let a,\n    let b else {\n    return\n}",
+        "guard\n    let a,\n    let b\n    else {\n        return\n    }",
+        "guard\n    let a,\n    let b\nelse\n{\n    return\n}",
+        "if\n    a,\n    b\n{ act() }",
+        "if\n    a\n    , b\n{\n    act()\n}",
+    ] {
+        let findings = check(source: "// heading\n" + source, rule: "condition-layout")
+        #expect(findings.map(\.line) == [2], "\(source)")
+        #expect(findings.first?.formatted
+            .hasPrefix("Example.swift:2: warning: condition-layout") == true)
+    }
+    let chain = "if ready {\n    act()\n} else if a, b {\n    act()\n}"
+    #expect(check(source: chain, rule: "condition-layout").map(\.line) == [3])
+}
+
+@Test func conditionLayoutUsesSharedSuppressionsAndChecksTestPaths() {
+    let bad = "guard let a, let b else { return }"
+    let directive = "// stylelint:disable:next condition-layout - Preserve a generated condition list.\n"
+    #expect(lint(sources: ["Example.swift": directive + bad]).isEmpty)
+    #expect(lint(sources: ["Example.swift": bad +
+            " // stylelint:disable:this condition-layout - Generated list."]).isEmpty)
+    #expect(lint(sources: ["Example.swift": "// stylelint:disable:next condition-layout\n" + bad])
+        .contains { $0.rule == "disable-without-reason" })
+    #expect(lint(sources: ["Example.swift": directive + "if ready { act() }"])
+        .contains { $0.rule == "unused-suppression" })
+    for path in ["Sources/A.swift", "AppTests/A.swift", "AppSpecs/A.swift"] {
+        let findings = lint(sources: [path: bad], options: Options(testSuffix: "Specs"))
+            .filter { $0.rule == "condition-layout" }
+        #expect(findings.count == 1)
+        #expect(findings.first?.path == path)
+    }
+}
+
+@Test func conditionLayoutPreservesIndentationAndReportsNestedConditions() {
+    let valid = "func run() {\n    guard\n        let a, // input\n        ready(a: a, b: 2)\n    else {\n        return\n    }\n}"
+    #expect(check(source: valid, rule: "condition-layout").isEmpty)
+    #expect(check(
+        source: valid.replacingOccurrences(of: "    ", with: "\t"),
+        rule: "condition-layout",
+    ).isEmpty)
+    let nested = "if\n    items.contains(where: { item in\n        if item.a, item.b { return true }\n        return false\n    }),\n    ready\n{\n    act()\n}"
+    #expect(check(source: nested, rule: "condition-layout").map(\.line) == [3])
+    let range = "// stylelint:disable condition-layout - Generated block.\nguard a, b else { return }\nif a, b { act() }\n// stylelint:enable condition-layout"
+    #expect(lint(sources: ["Example.swift": range]).isEmpty)
+}
+
+@Test func multilineStatementsRequireGapsAtTheirFirstLine() {
+    let call = "    present(\n        screen,\n        animated: false,\n    )"
+    let middle = "func show() {\n    prepare()\n" + call + "\n    notify()\n}"
+    let finding = check(source: middle, rule: "multiline-statement-spacing")
+    #expect(finding.map(\.line) == [3])
+    #expect(finding.first?.message.contains("before and after") == true)
+    #expect(finding.first?.formatted
+        .hasPrefix("Example.swift:3: warning: multiline-statement-spacing") == true)
+    let spaced = "func show() {\n    prepare()\n\n" + call + "\n\n    notify()\n}"
+    #expect(check(source: spaced, rule: "multiline-statement-spacing").isEmpty)
+    #expect(check(source: "func show() {\n" + call + "\n}", rule: "multiline-statement-spacing")
+        .isEmpty)
+    #expect(check(
+        source: "func show() {\n" + call + "\n    notify()\n}",
+        rule: "multiline-statement-spacing",
+    )
+    .first?.message.contains("after") == true)
+    #expect(check(
+        source: "func show() {\n    prepare()\n" + call + "\n}",
+        rule: "multiline-statement-spacing",
+    )
+    .first?.message.contains("before") == true)
+    #expect(check(
+        source: "func show() {\n" + call + "\n" + call + "\n}",
+        rule: "multiline-statement-spacing",
+    )
+    .map(\.line) == [2, 6])
+    #expect(check(
+        source: "func show() {\n" + call + "\n\n" + call + "\n}",
+        rule: "multiline-statement-spacing",
+    ).isEmpty)
+}
+
+@Test func multilineAssignmentsReturnsAndExpressionsAreStatements() {
+    for statement in [
+        "let value = make(\n    input: source\n)",
+        "var value = make(\n    input: source\n)",
+        "value = make(\n    input: source\n)",
+        "service\n    .prepare()\n    .finish()",
+        "return make(\n    input: source\n)",
+        "throw Failure(\n    reason: problem\n)",
+    ] {
+        #expect(
+            check(
+                source: "func work() {\nprepare()\n" + statement + "\n}",
+                rule: "multiline-statement-spacing",
+            )
+            .map(\.line) == [3],
+            "\(statement)",
+        )
+    }
+}
+
+@Test func spacingTreatsCommentsAsAttachedToTheFollowingStatement() {
+    let call = "call(\n    input: value\n)"
+    for comment in ["// reason", "// first\n// second", "/* reason\n\ncontinued */"] {
+        let bad = "func work() {\nprepare()\n" + comment + "\n" + call + "\n}"
+        #expect(check(source: bad, rule: "multiline-statement-spacing").count == 1)
+        let good = "func work() {\nprepare()\n\n" + comment + "\n" + call + " // result\n}"
+        #expect(check(source: good, rule: "multiline-statement-spacing").isEmpty)
+        let next = "func work() {\n" + call + "\n" + comment + "\nfinish()\n}"
+        #expect(check(source: next, rule: "multiline-statement-spacing").map(\.line) == [2])
+    }
+    // A blank between comment and call detaches the comment; the call already
+    // has its required leading gap.
+    let detached = "func work() {\nprepare()\n// detached\n\n" + call + "\n}"
+    #expect(check(source: detached, rule: "multiline-statement-spacing").isEmpty)
+    let trailing = "func work() {\n" + call + " /* result\ncontinued */\nfinish()\n}"
+    #expect(check(source: trailing, rule: "multiline-statement-spacing").map(\.line) == [2])
+}
+
+@Test func controlBlocksNeedGapsButDeclarationsWithBodiesDoNot() {
+    for block in [
+        "if ready {\n    act()\n}",
+        "guard ready else {\n    return\n}",
+        "while ready {\n    act()\n}",
+        "for item in items {\n    act()\n}",
+        "repeat {\n    act()\n} while ready",
+        "switch state {\ncase .ready: act()\ndefault: break\n}",
+        "do {\n    try act()\n} catch {\n    recover()\n}",
+        "defer {\n    cleanup()\n}",
+        "func helper() {\n    act()\n}",
+        "var value: Int {\n    1\n}",
+        "return if ready {\n    1\n} else {\n    2\n}",
+        "return switch state {\ncase .ready: 1\ndefault: 2\n}",
+        "let value = if ready {\n    1\n} else {\n    2\n}",
+        "let value = switch state {\ncase .ready: 1\ndefault: 2\n}",
+    ] {
+        let findings = check(
+            source: "func work() {\nprepare()\n" + block + "\nfinish()\n}",
+            rule: "multiline-statement-spacing",
+        )
+        if block.hasPrefix("func ") || block.hasPrefix("var value:") {
+            #expect(findings.isEmpty, "\(block)")
+        } else {
+            #expect(findings.map(\.line) == [3], "\(block)")
+            #expect(check(
+                source: "func work() {\n" + block + "\n}",
+                rule: "multiline-statement-spacing",
+            ).isEmpty)
+            #expect(check(
+                source: "func work() {\nprepare()\n\n" + block + "\n\nfinish()\n}",
+                rule: "multiline-statement-spacing",
+            ).isEmpty)
+        }
+    }
+}
+
+@Test func literalAndClosureBodyNewlinesDoNotMakeTheOuterStatementMultiline() {
+    let literal = "let text = \"\"\"\nhello\nworld\n\"\"\""
+    for statement in [
+        literal,
+        "let text = #\"\"\"\nhello\nworld\n\"\"\"#",
+        "call {\n    act()\n}",
+        "call(first: {\n    act()\n})",
+        "let action = {\n    act()\n}",
+        "call {\n    act()\n} completion: {\n    finish()\n}",
+    ] {
+        #expect(
+            check(
+                source: "func work() {\nprepare()\n" + statement + "\nfinish()\n}",
+                rule: "multiline-statement-spacing",
+            ).isEmpty,
+            "\(statement)",
+        )
+    }
+    let wrapped = "call(\n    input: value\n) {\n    act()\n}"
+    #expect(check(
+        source: "func work() {\nprepare()\n" + wrapped + "\n}",
+        rule: "multiline-statement-spacing",
+    ).map(\.line) == [3])
+    let nested = "call {\n    prepare()\n    make(\n        input: value\n    )\n}"
+    #expect(check(source: nested, rule: "multiline-statement-spacing").map(\.line) == [3])
+}
+
+@Test func caseBodiesAndConditionalCompilationBranchesHaveOwnBoundaries() {
+    let call = "call(\n    input: value\n)"
+    let cases = "switch state {\ncase .ready:\n" + call + "\ncase .waiting:\n" + call + "\ndefault: break\n}"
+    #expect(check(source: cases, rule: "multiline-statement-spacing").isEmpty)
+    let branch = "func work() {\n#if DEBUG\n" + call + "\n#else\n" + call + "\n#endif\n}"
+    #expect(check(source: branch, rule: "multiline-statement-spacing").isEmpty)
+    let caseMiddle = "switch state {\ncase .ready:\nprepare()\n" + call + "\nfinish()\ndefault: break\n}"
+    #expect(check(source: caseMiddle, rule: "multiline-statement-spacing").map(\.line) == [4])
+    let branchMiddle = "func work() {\n#if DEBUG\nprepare()\n" + call + "\nfinish()\n#endif\n}"
+    #expect(check(source: branchMiddle, rule: "multiline-statement-spacing").map(\.line) == [4])
+}
+
+@Test func statementSpacingSupportsSharedSuppressionsInAppAndTests() {
+    let source = "func work() {\nprepare()\n// stylelint:disable:next multiline-statement-spacing - Keep generated steps together.\ncall(\n    input: value\n)\nfinish()\n}"
+    #expect(lint(sources: ["Example.swift": source]).filter { $0.rule != "stage-gaps" }.isEmpty)
+    let bad = "func work() {\nprepare()\ncall(\n    input: value\n)\n}"
+    for path in ["Sources/A.swift", "AppTests/A.swift", "AppSpecs/A.swift"] {
+        let findings = lint(sources: [path: bad], options: Options(testSuffix: "Specs"))
+            .filter { $0.rule == "multiline-statement-spacing" }
+        #expect(findings.map(\.line) == [3])
+        #expect(findings.first?.path == path)
+    }
 }

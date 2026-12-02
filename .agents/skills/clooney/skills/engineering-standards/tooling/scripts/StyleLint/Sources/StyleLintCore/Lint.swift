@@ -1,4 +1,5 @@
-// From the engineering-standards skill: https://github.com/TheClooneyCollection/skills/tree/main/skills/engineering-standards/tooling
+// From the engineering-standards skill:
+// https://github.com/TheClooneyCollection/skills/tree/main/skills/engineering-standards/tooling
 // Change it there first, then copy it into projects.
 
 import Foundation
@@ -13,7 +14,16 @@ public func lint(
     let files = sources.map { Source(path: $0.key, text: $0.value) }
     var rules = external.rules
     rules["single-use-internal"] = rules["single-use-internal"] ?? .advisory
-    for rule in ["stage-gaps", "default-in-switch", "shared-type-placement"] {
+    for rule in [
+        "stage-gaps",
+        "default-in-switch",
+        "shared-type-placement",
+        "condition-layout",
+        "multiline-statement-spacing",
+        "statement-order",
+        "step-paragraph-spacing",
+        "trailing-closure-layout",
+    ] {
         rules[rule] = .error
     }
     var findings = external.findings.map { finding in
@@ -104,7 +114,7 @@ struct Source {
         }
 
         return ((first + 1)..<second)
-            .contains { lines[$0 - 1].trimmingCharacters(in: .whitespaces).isEmpty }
+            .contains { lines[$0 - 1].trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
     }
 }
 
@@ -114,9 +124,32 @@ struct TypeDeclaration {
     let line: Int
 }
 
+// Ignore newlines belonging only to data literals or closure bodies when
+// deciding whether the surrounding statement needs visual separation.
+private final class StatementLineElisions: SyntaxVisitor {
+    var ranges: [Range<Int>] = []
+    init() { super.init(viewMode: .sourceAccurate) }
+    func omit(_ node: some SyntaxProtocol) {
+        ranges
+            .append(node.positionAfterSkippingLeadingTrivia.utf8Offset..<node
+                .endPositionBeforeTrailingTrivia.utf8Offset)
+    }
+
+    override func visit(_ node: StringLiteralExprSyntax) -> SyntaxVisitorContinueKind {
+        omit(node)
+        return .skipChildren
+    }
+
+    override func visit(_ node: ClosureExprSyntax) -> SyntaxVisitorContinueKind {
+        omit(node)
+        return .skipChildren
+    }
+}
+
 final class RuleVisitor: SyntaxVisitor {
     let file: Source
     var findings: [Finding] = []
+    var fixes: [ProposedFix] = []
     var types: [TypeDeclaration] = []
     init(file: Source) { self.file = file; super.init(viewMode: .sourceAccurate) }
 
@@ -154,6 +187,45 @@ final class RuleVisitor: SyntaxVisitor {
                 )
             }
         }
+    }
+
+    override func visit(_ node: FunctionCallExprSyntax) -> SyntaxVisitorContinueKind {
+        var ancestor = node.parent
+        while let current = ancestor {
+            if current.is(LabeledExprSyntax.self) {
+                return .visitChildren
+            }
+            if
+                current.is(FunctionDeclSyntax.self) || current
+                    .is(InitializerDeclSyntax.self) || current.is(AccessorDeclSyntax.self)
+            {
+                break
+            }
+            ancestor = current.parent
+        }
+        let closures = [node.trailingClosure].compactMap(\.self) + node.additionalTrailingClosures
+            .map(\.closure)
+        for closure in closures {
+            guard
+                let first = closure.statements.first,
+                let last = closure.statements.last
+            else {
+                continue
+            }
+
+            if
+                file.line(node: first) == file.line(node: closure.leftBrace) ||
+                file.endLine(node: last) == file.line(node: closure.rightBrace)
+            {
+                proposeClosureFix(closure)
+                report(
+                    line: file.line(node: closure.leftBrace),
+                    rule: "trailing-closure-layout",
+                    message: "Put the trailing closure body and closing brace on separate lines.",
+                )
+            }
+        }
+        return .visitChildren
     }
 
     override func visit(_ node: FunctionDeclSyntax) -> SyntaxVisitorContinueKind { checkBody(
@@ -201,6 +273,329 @@ final class RuleVisitor: SyntaxVisitor {
                 }
             }
         }
+        return .visitChildren
+    }
+
+    func spacingCandidate(_ item: CodeBlockItemSyntax) -> Bool {
+        func controlExpression(_ expression: ExprSyntax) -> Bool {
+            expression.is(IfExprSyntax.self) || expression.is(SwitchExprSyntax.self)
+        }
+        if let variable = item.item.as(VariableDeclSyntax.self) {
+            return variable.bindings.contains { $0.initializer != nil } &&
+                variable.bindings.allSatisfy {
+                    $0.accessorBlock == nil &&
+                        !($0.initializer.map { controlExpression($0.value) } ?? false)
+                }
+        }
+        if let expression = item.item.as(ExprSyntax.self) {
+            return !controlExpression(expression)
+        }
+        if let statement = item.item.as(ExpressionStmtSyntax.self) {
+            return !controlExpression(statement.expression)
+        }
+        if let statement = item.item.as(ReturnStmtSyntax.self) {
+            return !(statement.expression.map { controlExpression($0) } ?? false)
+        }
+        return item.item.is(ThrowStmtSyntax.self)
+    }
+
+    func fencedBlock(_ item: CodeBlockItemSyntax) -> Bool {
+        func control(_ expression: ExprSyntax) -> Bool {
+            expression.is(IfExprSyntax.self) || expression.is(SwitchExprSyntax.self)
+        }
+        if let expression = item.item.as(ExprSyntax.self) {
+            return control(expression)
+        }
+        if
+            let statement = item.item
+                .as(ExpressionStmtSyntax.self)
+        {
+            return control(statement.expression)
+        }
+        if let statement = item.item.as(ReturnStmtSyntax.self) {
+            return statement.expression.map(control) ?? false
+        }
+        if let variable = item.item.as(VariableDeclSyntax.self) {
+            return variable.bindings.contains { $0.initializer.map { control($0.value) } ?? false }
+        }
+        return item.item.is(GuardStmtSyntax.self) || item.item.is(ForStmtSyntax.self) ||
+            item.item.is(WhileStmtSyntax.self) || item.item.is(RepeatStmtSyntax.self) ||
+            item.item.is(DoStmtSyntax.self) || item.item.is(DeferStmtSyntax.self)
+    }
+
+    func multilineStatement(_ item: CodeBlockItemSyntax) -> Bool {
+        guard file.endLine(node: item) > file.line(node: item) else {
+            return false
+        }
+
+        if fencedBlock(item) {
+            return true
+        }
+        guard spacingCandidate(item) else {
+            return false
+        }
+
+        let elisions = StatementLineElisions()
+        elisions.walk(item)
+        let start = item.positionAfterSkippingLeadingTrivia.utf8Offset
+        let bytes = Array(item.trimmedDescription.utf8)
+        return bytes.enumerated().contains { index, byte in
+            byte == 10 && !elisions.ranges.contains { $0.contains(start + index) }
+        }
+    }
+
+    func commentLines(token: TokenSyntax, leading: Bool) -> [(start: Int, end: Int)] {
+        var offset = leading ? token.position : token.endPositionBeforeTrailingTrivia
+        let trivia = leading ? token.leadingTrivia : token.trailingTrivia
+        var result: [(Int, Int)] = []
+        for piece in trivia {
+            let end = offset.advanced(by: piece.sourceLength.utf8Length)
+            switch piece {
+            case .lineComment,
+                 .blockComment,
+                 .docLineComment,
+                 .docBlockComment:
+                result.append((
+                    file.converter.location(for: offset).line,
+                    file.converter.location(for: end).line,
+                ))
+
+            default: break
+            }
+            offset = end
+        }
+        return result
+    }
+
+    func attachedStart(_ item: CodeBlockItemSyntax, after previousEnd: Int) -> Int {
+        var start = file.line(node: item)
+        guard let token = item.firstToken(viewMode: .sourceAccurate) else {
+            return start
+        }
+
+        for comment in commentLines(token: token, leading: true).reversed() {
+            if comment.start > previousEnd, !file.blankBetween(first: comment.end, second: start) {
+                start = comment.start
+            } else {
+                break
+            }
+        }
+        return start
+    }
+
+    func statementEnd(_ item: CodeBlockItemSyntax) -> Int {
+        var end = file.endLine(node: item)
+        if let token = item.lastToken(viewMode: .sourceAccurate) {
+            for comment in commentLines(token: token, leading: false) where comment.start == end {
+                end = comment.end
+            }
+        }
+        return end
+    }
+
+    override func visit(_ node: CodeBlockItemListSyntax) -> SyntaxVisitorContinueKind {
+        // Function/closure blocks, switch case bodies and #if branches each own
+        // a statement list; their first and last items need no boundary gap.
+        checkStatementOrder(node)
+        checkStepParagraphs(node)
+        let statements = Array(node)
+        for (index, statement) in statements.enumerated() where multilineStatement(statement) {
+            var missing: [String] = []
+            var edits: [TextEdit] = []
+            if index > 0 {
+                let previousEnd = statementEnd(statements[index - 1])
+                if
+                    !file.blankBetween(
+                        first: previousEnd,
+                        second: attachedStart(statement, after: previousEnd),
+                    )
+                {
+                    missing.append("before")
+                    if
+                        let edit = gapEdit(
+                            after: previousEnd,
+                            before: attachedStart(statement, after: previousEnd),
+                        )
+                    {
+                        edits.append(edit)
+                    }
+                }
+            }
+            if index + 1 < statements.count {
+                let end = statementEnd(statement)
+                if
+                    !file.blankBetween(
+                        first: end,
+                        second: attachedStart(statements[index + 1], after: end),
+                    )
+                {
+                    missing.append("after")
+                    if
+                        let edit = gapEdit(
+                            after: end,
+                            before: attachedStart(statements[index + 1], after: end),
+                        )
+                    {
+                        edits.append(edit)
+                    }
+                }
+            }
+            if !edits.isEmpty {
+                fixes.append(ProposedFix(
+                    line: file.line(node: statement),
+                    rule: "multiline-statement-spacing",
+                    edits: edits,
+                ))
+            }
+            if !missing.isEmpty {
+                report(
+                    line: file.line(node: statement),
+                    rule: "multiline-statement-spacing",
+                    message: "Add a blank line " + missing
+                        .joined(separator: " and ") +
+                        " this multiline statement; keep leading comments attached.",
+                )
+            }
+        }
+        return .visitChildren
+    }
+
+    func checkStepParagraphs(_ node: CodeBlockItemListSyntax) {
+        var parent = node.parent
+        while let current = parent {
+            if
+                current.is(CodeBlockSyntax.self) || current.is(ClosureExprSyntax.self) || current
+                    .is(AccessorBlockSyntax.self)
+            {
+                break
+            }
+            if current.is(SourceFileSyntax.self) {
+                return
+            }
+            parent = current.parent
+        }
+        let statements = Array(node)
+        for (first, next) in zip(statements, statements.dropFirst()) {
+            let declaration = first.item.is(VariableDeclSyntax.self) && !next.item
+                .is(DeclSyntax.self)
+            var expression = first.item.as(ExprSyntax.self)
+            while let current = expression {
+                if let wrapped = current.as(TryExprSyntax.self) {
+                    expression = wrapped.expression
+                } else if
+                    let wrapped = current
+                        .as(AwaitExprSyntax.self)
+                {
+                    expression = wrapped.expression
+                } else {
+                    break
+                }
+            }
+            let call = expression?.as(FunctionCallExprSyntax.self)
+            let member = call?.calledExpression.as(MemberAccessExprSyntax.self)
+            let superCall = member?.base?.is(SuperExprSyntax.self) == true
+            guard declaration || superCall else {
+                continue
+            }
+
+            let end = statementEnd(first)
+            if !file.blankBetween(first: end, second: attachedStart(next, after: end)) {
+                if let edit = gapEdit(after: end, before: attachedStart(next, after: end)) {
+                    fixes.append(ProposedFix(
+                        line: file.line(node: first),
+                        rule: "step-paragraph-spacing",
+                        edits: [edit],
+                    ))
+                }
+                report(
+                    line: file.line(node: first),
+                    rule: "step-paragraph-spacing",
+                    message: "Separate a super call or local declaration from the following execution step with a blank line.",
+                )
+            }
+        }
+    }
+
+    func checkConditions(
+        keyword: TokenSyntax,
+        conditions: ConditionElementListSyntax,
+        body: CodeBlockSyntax,
+        elseKeyword: TokenSyntax? = nil,
+    ) {
+        guard conditions.count > 1 else {
+            return
+        }
+
+        let keywordLine = file.line(node: keyword)
+        let line = file.lines[keywordLine - 1]
+        let baseIndent = String(line.prefix { $0 == " " || $0 == "\t" })
+        func prefix(token: TokenSyntax) -> String {
+            let location = file.converter.location(for: token.positionAfterSkippingLeadingTrivia)
+            return String(
+                decoding: file.lines[location.line - 1].utf8.prefix(location.column - 1),
+                as: UTF8.self,
+            )
+        }
+        let keywordPrefix = prefix(token: keyword)
+            .trimmingCharacters(in: .whitespaces)
+        // A chained branch may keep `} else if` together; conditions start below it.
+        let chain = keyword.text == "if" && ["else", "} else"].contains(keywordPrefix)
+        var valid = keywordPrefix.isEmpty || chain || keywordPrefix == "return"
+        var previousLine = keywordLine
+        var conditionIndent: String?
+        for condition in conditions {
+            guard let first = condition.firstToken(viewMode: .sourceAccurate) else {
+                continue
+            }
+
+            let startLine = file.line(node: first)
+            let indent = prefix(token: first)
+            valid = valid && startLine > previousLine &&
+                indent.allSatisfy { $0 == " " || $0 == "\t" } &&
+                indent.hasPrefix(baseIndent) && indent.count > baseIndent.count
+            if let conditionIndent {
+                valid = valid && indent == conditionIndent
+            } else {
+                conditionIndent = indent
+            }
+            if let comma = condition.trailingComma {
+                valid = valid && file.line(node: comma) == file.endLine(node: condition.condition)
+            }
+            previousLine = file.endLine(node: condition)
+        }
+        let opening = elseKeyword ?? body.leftBrace
+        valid = valid && file.line(node: opening) > previousLine &&
+            prefix(token: opening) == baseIndent &&
+            file.line(node: opening) == file.line(node: body.leftBrace)
+        if let next = body.leftBrace.nextToken(viewMode: .sourceAccurate) {
+            valid = valid && file.line(node: next) > file.line(node: body.leftBrace)
+        }
+        if !valid {
+            report(
+                line: keywordLine,
+                rule: "condition-layout",
+                message: "Put the keyword, each indented condition, and the aligned body opening on separate lines.",
+            )
+        }
+    }
+
+    override func visit(_ node: GuardStmtSyntax) -> SyntaxVisitorContinueKind {
+        checkConditions(
+            keyword: node.guardKeyword,
+            conditions: node.conditions,
+            body: node.body,
+            elseKeyword: node.elseKeyword,
+        )
+        return .visitChildren
+    }
+
+    override func visit(_ node: IfExprSyntax) -> SyntaxVisitorContinueKind {
+        checkConditions(keyword: node.ifKeyword, conditions: node.conditions, body: node.body)
+        return .visitChildren
+    }
+
+    override func visit(_ node: WhileStmtSyntax) -> SyntaxVisitorContinueKind {
+        checkConditions(keyword: node.whileKeyword, conditions: node.conditions, body: node.body)
         return .visitChildren
     }
 

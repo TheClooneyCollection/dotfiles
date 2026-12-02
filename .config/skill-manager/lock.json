@@ -27,7 +27,7 @@
     "clooney": {
       "metadata": {
         "LICENSE": {
-          "commit": "912b06437b3d6bcbbf259ec8f70e12a79206d002",
+          "commit": "d9a4f181a8195d58b2aa6c20c38aeb6da42fda78",
           "fingerprint": {
             "executable": false,
             "sha256": "9eebe8ab42f3f2a4f76660abd042782336baa03912f2aae62b661b1b15444cad"
@@ -41,7 +41,7 @@
             "codex",
             "codex-2nd"
           ],
-          "commit": "912b06437b3d6bcbbf259ec8f70e12a79206d002",
+          "commit": "d9a4f181a8195d58b2aa6c20c38aeb6da42fda78",
           "files": {
             "README.md": {
               "executable": false,
@@ -59,7 +59,7 @@
             "codex",
             "codex-2nd"
           ],
-          "commit": "912b06437b3d6bcbbf259ec8f70e12a79206d002",
+          "commit": "d9a4f181a8195d58b2aa6c20c38aeb6da42fda78",
           "files": {
             "README.md": {
               "executable": false,
@@ -85,7 +85,7 @@
             "codex",
             "codex-2nd"
           ],
-          "commit": "912b06437b3d6bcbbf259ec8f70e12a79206d002",
+          "commit": "d9a4f181a8195d58b2aa6c20c38aeb6da42fda78",
           "files": {
             "README.md": {
               "executable": false,
@@ -103,7 +103,7 @@
             "codex",
             "codex-2nd"
           ],
-          "commit": "912b06437b3d6bcbbf259ec8f70e12a79206d002",
+          "commit": "d9a4f181a8195d58b2aa6c20c38aeb6da42fda78",
           "files": {
             "README.md": {
               "executable": false,
@@ -121,7 +121,7 @@
             "codex",
             "codex-2nd"
           ],
-          "commit": "912b06437b3d6bcbbf259ec8f70e12a79206d002",
+          "commit": "d9a4f181a8195d58b2aa6c20c38aeb6da42fda78",
           "files": {
             "README.md": {
               "executable": false,
@@ -143,7 +143,7 @@
             "codex",
             "codex-2nd"
           ],
-          "commit": "912b06437b3d6bcbbf259ec8f70e12a79206d002",
+          "commit": "d9a4f181a8195d58b2aa6c20c38aeb6da42fda78",
           "files": {
             "README.md": {
               "executable": false,
@@ -161,7 +161,7 @@
             "codex",
             "codex-2nd"
           ],
-          "commit": "912b06437b3d6bcbbf259ec8f70e12a79206d002",
+          "commit": "d9a4f181a8195d58b2aa6c20c38aeb6da42fda78",
           "files": {
             "README.md": {
               "executable": false,
@@ -191,19 +191,19 @@
             "codex",
             "codex-2nd"
           ],
-          "commit": "912b06437b3d6bcbbf259ec8f70e12a79206d002",
+          "commit": "d9a4f181a8195d58b2aa6c20c38aeb6da42fda78",
           "files": {
             "README.md": {
               "executable": false,
-              "sha256": "dcfde18f467b87e91c7520d85d2c5d5d9fbf1f0de744d7754fc55175a936faa8"
+              "sha256": "3e943054012482b060b14a6aa11c0e8daa301e6b4b973ecce14658469cc2bb83"
             },
             "SKILL.md": {
               "executable": false,
-              "sha256": "f5aa7a95548927274bf22c25d081d68a4db18bc7b7da318630faba98a1f18e99"
+              "sha256": "26f7549214b7c6fa4c27a7eac3ad918c5a90e9f9096feaf6ee8ddcb4613193bc"
             },
             "references/layout.md": {
               "executable": false,
-              "sha256": "b82b0148fb44efbedf74f59e730fe6d982e74d5abaa9f7e118fcc9bce21c8740"
+              "sha256": "31376ecb0ca63c8b732e98d4253d73e5190dcb948ed2f910e62b8e9e8998b9d5"
             },
             "references/screen-state.md": {
               "executable": false,
@@ -211,7 +211,7 @@
             },
             "references/structure.md": {
               "executable": false,
-              "sha256": "4e202c435484c87c11e1985d3888c7590878ba8a955c31c420b2e4088cc32c15"
+              "sha256": "991876f66d724adadec6033672bdc7640a3ff513fc56845ed41bf206e2b351ee"
             },
             "references/tests.md": {
               "executable": false,
@@ -219,7 +219,7 @@
             },
             "tooling/README.md": {
               "executable": false,
-              "sha256": "e7920fe5d6c9787bc468fc6b0dbaded09e94fb692bdab00e9628c52c8fc46ca3"
+              "sha256": "2a8a751d14f3f558e072d5d74a96654745c01b485a7b0521eca8cd7a30419c4e"
             },
             "tooling/scripts/StyleLint/Package.resolved": {
               "executable": false,
@@ -227,35 +227,51 @@
             },
             "tooling/scripts/StyleLint/Package.swift": {
               "executable": false,
-              "sha256": "876e0847f8a737d11a5774724514e83aabf91e25eb7235f003934220f25112b6"
+              "sha256": "51812a1a4808103ae2f2d6d2fa97758f4db05a9cc1556d26c7507b3533d9c91e"
+            },
+            "tooling/scripts/StyleLint/Sources/StyleLintCore/Format.swift": {
+              "executable": false,
+              "sha256": "4a6ad99cae902d75bdb14dd12e736b0433ca8990d98cf8cf1bbb07fff553c670"
             },
             "tooling/scripts/StyleLint/Sources/StyleLintCore/IndexStoreAnalysis.swift": {
               "executable": false,
-              "sha256": "ed50631c7b1163cadfc7131447ff8ef4da20e9f48ed7e9dc71ee6fb7b9d14b71"
+              "sha256": "8913d768d0e6695415d6268a19f3bf2577195f438120d477ca7fb6c81f08b92d"
             },
             "tooling/scripts/StyleLint/Sources/StyleLintCore/Lint.swift": {
               "executable": false,
-              "sha256": "37fed9fc7950195cb8d97db67a9efc250c60937a68c109c67e268beee7510227"
+              "sha256": "f401c8fc286ead87812e94e57aacf242f285c2dc96dbb2b3f7b37b3bee530943"
             },
             "tooling/scripts/StyleLint/Sources/StyleLintCore/Models.swift": {
               "executable": false,
-              "sha256": "193dd02c4446cbf3bbe25dc214b8bbf2d412041913766e303359e3280d507a27"
+              "sha256": "d47c4f99b9797605059acf68d138b9eaf39658988a0cb70ae2f7678581d07ad7"
+            },
+            "tooling/scripts/StyleLint/Sources/StyleLintCore/StatementOrder.swift": {
+              "executable": false,
+              "sha256": "9e640dadc56270877b7eb888263f4e8b401858b1f36cbe1a4404b84a12446917"
             },
             "tooling/scripts/StyleLint/Sources/StyleLintCore/Suppressions.swift": {
               "executable": false,
-              "sha256": "7947eca69952dc847fd505f12284cbd57fa711358cd44b2b1d7f2af0299b125b"
+              "sha256": "08c1d3132b7bc4d87a0a5be3bee311b910397c83ef0a3e3b8e353d96ea4cf96b"
             },
             "tooling/scripts/StyleLint/Sources/style-lint-syntax/main.swift": {
               "executable": false,
-              "sha256": "fcfda2e8710be17e896ba354c83666caffdadb858ace4eb14fd262e59edb22a9"
+              "sha256": "f025f5c7e967f88e75aeac1d0d7c7635dc55056ffb77e790ba860334dc6b1cf1"
+            },
+            "tooling/scripts/StyleLint/Tests/StyleLintCoreTests/FormatTests.swift": {
+              "executable": false,
+              "sha256": "f8163e65c79f4dbd76253e78f2c0e0b1bae8725d37d2b675af9aa226d6168430"
             },
             "tooling/scripts/StyleLint/Tests/StyleLintCoreTests/IndexStoreTests.swift": {
               "executable": false,
-              "sha256": "d7979810efa5f8c18d2702ee70c8b100c5b6057920497b69d9118ea87361b8f6"
+              "sha256": "b88136d08b09af0dbdcdcee90426c72cebcb5aa870dd79d46aaf93dc677da278"
+            },
+            "tooling/scripts/StyleLint/Tests/StyleLintCoreTests/LayoutRuleTests.swift": {
+              "executable": false,
+              "sha256": "f08da466b580b706fa26d7e2853883ddef89594302bde08f17a8ee79852e4b2b"
             },
             "tooling/scripts/StyleLint/Tests/StyleLintCoreTests/LintTests.swift": {
               "executable": false,
-              "sha256": "5c16e0b124368520fcf01ea8958aa2fa15e683ecf45eb3258b6e324ed5d478dc"
+              "sha256": "575e926acdad193edfdeacc6ae58249c571b9d9f51484d18d14fe6d825ba1788"
             },
             "tooling/scripts/format.sh": {
               "executable": true,
@@ -267,7 +283,7 @@
             },
             "tooling/scripts/style-check.sh": {
               "executable": true,
-              "sha256": "8d5bcef41f9e614c92c8d15ce5d4c056fa11238fe6d923da453b80e56e7a77ae"
+              "sha256": "4f3f045a03be8bc9d05c7937ad2eb3191c5959156ac4b91b17691598ff3a3182"
             },
             "tooling/scripts/style-env.sh": {
               "executable": false,
@@ -275,7 +291,7 @@
             },
             "tooling/scripts/style-fix.sh": {
               "executable": true,
-              "sha256": "767a6a979efa4c949499a679ddd5f00aad8ab59a8a01c7c299b48817758127fd"
+              "sha256": "954b84e64bd247834dd86820f881af4a2cc0879bf89803dc3d68c84947a9efcf"
             },
             "tooling/scripts/style-paths.sh": {
               "executable": true,
@@ -283,19 +299,19 @@
             },
             "tooling/scripts/style_format.py": {
               "executable": false,
-              "sha256": "ce38177bfc1acd48fd65c2c737b0e0acc2c50b009b7fa86c5591c1169cec342d"
+              "sha256": "6b97a332b33dfa28d16da96b2ea8f6137677869b18f5e8662dd7ec1e71cd1566"
             },
             "tooling/scripts/style_lint.py": {
               "executable": false,
-              "sha256": "1a48548573ecbae3c4ff4d78e727424a2db728910b58a0d5bdc6905a69a8ade1"
+              "sha256": "73b1f8199faf78c39886045c52a597ddf5a32dff11c812724185691f85718777"
             },
             "tooling/scripts/test_style.py": {
               "executable": false,
-              "sha256": "10a1fb01c59a5df535bf12c8dca2faa9270fb4133f95526f2c978d8d0099194b"
+              "sha256": "1956dd6f70fd4db9a3a1a69113524c4f962efeefac259c25f2fa6d777f7dfef6"
             },
             "tooling/swiftformat": {
               "executable": false,
-              "sha256": "dcb0ce1edf618ad941b2e2778379e50bba340bf6e4cc5cf5624620326e3d5658"
+              "sha256": "85d6d96e17559ee4e2cac56c0466a095dfef75ea2a1a0930960c43dffdab532e"
             },
             "tooling/swiftlint-tests.yml": {
               "executable": false,
@@ -303,7 +319,7 @@
             },
             "tooling/swiftlint.yml": {
               "executable": false,
-              "sha256": "5c6a26db1b734b639ee49f7dc7f313b75ddd60e00d3a0fde9607d8abfd196c4c"
+              "sha256": "778eb34861bdabfccf2d97abd42990327964312af1c69efeeb742adf40c4ab5d"
             }
           }
         },
@@ -313,7 +329,7 @@
             "codex",
             "codex-2nd"
           ],
-          "commit": "912b06437b3d6bcbbf259ec8f70e12a79206d002",
+          "commit": "d9a4f181a8195d58b2aa6c20c38aeb6da42fda78",
           "files": {
             "README.md": {
               "executable": false,
@@ -335,7 +351,7 @@
             "codex",
             "codex-2nd"
           ],
-          "commit": "912b06437b3d6bcbbf259ec8f70e12a79206d002",
+          "commit": "d9a4f181a8195d58b2aa6c20c38aeb6da42fda78",
           "files": {
             "README.md": {
               "executable": false,
@@ -353,7 +369,7 @@
             "codex",
             "codex-2nd"
           ],
-          "commit": "912b06437b3d6bcbbf259ec8f70e12a79206d002",
+          "commit": "d9a4f181a8195d58b2aa6c20c38aeb6da42fda78",
           "files": {
             "README.md": {
               "executable": false,
@@ -479,7 +495,7 @@
             "codex",
             "codex-2nd"
           ],
-          "commit": "912b06437b3d6bcbbf259ec8f70e12a79206d002",
+          "commit": "d9a4f181a8195d58b2aa6c20c38aeb6da42fda78",
           "files": {
             "README.md": {
               "executable": false,
@@ -497,7 +513,7 @@
             "codex",
             "codex-2nd"
           ],
-          "commit": "912b06437b3d6bcbbf259ec8f70e12a79206d002",
+          "commit": "d9a4f181a8195d58b2aa6c20c38aeb6da42fda78",
           "files": {
             "README.md": {
               "executable": false,
@@ -515,7 +531,7 @@
             "codex",
             "codex-2nd"
           ],
-          "commit": "912b06437b3d6bcbbf259ec8f70e12a79206d002",
+          "commit": "d9a4f181a8195d58b2aa6c20c38aeb6da42fda78",
           "files": {
             "README.md": {
               "executable": false,
@@ -533,7 +549,7 @@
             "codex",
             "codex-2nd"
           ],
-          "commit": "912b06437b3d6bcbbf259ec8f70e12a79206d002",
+          "commit": "d9a4f181a8195d58b2aa6c20c38aeb6da42fda78",
           "files": {
             "README.md": {
               "executable": false,

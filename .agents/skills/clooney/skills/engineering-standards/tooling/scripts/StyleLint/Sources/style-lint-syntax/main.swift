@@ -1,4 +1,5 @@
-// From the engineering-standards skill: https://github.com/TheClooneyCollection/skills/tree/main/skills/engineering-standards/tooling
+// From the engineering-standards skill:
+// https://github.com/TheClooneyCollection/skills/tree/main/skills/engineering-standards/tooling
 // Change it there first, then copy it into projects.
 
 import Foundation
@@ -13,10 +14,16 @@ func run(arguments: [String]) throws -> Int32 {
     var externalPath: String?
     var indexStorePath: String?
     var options = Options()
+    var fix = false
+    var checkFormat = false
     var index = 0
     while index < arguments.count {
         let argument = arguments[index]
         switch argument {
+        case "--fix": fix = true
+
+        case "--check-format": checkFormat = true
+
         case "--index-store",
              "--external",
              "--test-suffix",
@@ -93,6 +100,22 @@ func run(arguments: [String]) throws -> Int32 {
     }
     for path in paths {
         try read(path: path)
+    }
+    if fix || checkFormat {
+        var changed = false
+        for path in sources.keys.sorted() {
+            let source = sources[path]!
+            let result = format(source: source, path: path)
+            if result != source {
+                changed = true
+                if fix {
+                    try result.write(toFile: path, atomically: true, encoding: .utf8)
+                }
+                print(fix ? "Formatted \(path)" :
+                    "\(path):1: warning: style-format syntax formatting needed")
+            }
+        }
+        return checkFormat && changed ? 1 : 0
     }
     if let indexStorePath {
         let indexed = try indexStoreFindings(
