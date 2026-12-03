@@ -27,7 +27,7 @@
     "clooney": {
       "metadata": {
         "LICENSE": {
-          "commit": "395fcd0979ff2d3ed7321f56702ee74e5d19b323",
+          "commit": "fdcaa29a6a6c84d352f9506ef9ae619968ab1d89",
           "fingerprint": {
             "executable": false,
             "sha256": "9eebe8ab42f3f2a4f76660abd042782336baa03912f2aae62b661b1b15444cad"
@@ -41,7 +41,7 @@
             "codex",
             "codex-2nd"
           ],
-          "commit": "395fcd0979ff2d3ed7321f56702ee74e5d19b323",
+          "commit": "fdcaa29a6a6c84d352f9506ef9ae619968ab1d89",
           "files": {
             "README.md": {
               "executable": false,
@@ -59,7 +59,7 @@
             "codex",
             "codex-2nd"
           ],
-          "commit": "395fcd0979ff2d3ed7321f56702ee74e5d19b323",
+          "commit": "fdcaa29a6a6c84d352f9506ef9ae619968ab1d89",
           "files": {
             "README.md": {
               "executable": false,
@@ -85,7 +85,7 @@
             "codex",
             "codex-2nd"
           ],
-          "commit": "395fcd0979ff2d3ed7321f56702ee74e5d19b323",
+          "commit": "fdcaa29a6a6c84d352f9506ef9ae619968ab1d89",
           "files": {
             "README.md": {
               "executable": false,
@@ -97,13 +97,35 @@
             }
           }
         },
+        "skills/agents-usage": {
+          "agents": [
+            "claude",
+            "codex",
+            "codex-2nd"
+          ],
+          "commit": "fdcaa29a6a6c84d352f9506ef9ae619968ab1d89",
+          "files": {
+            "README.md": {
+              "executable": false,
+              "sha256": "4f20e63bc0dbf27d836a890bb5464fcac8cbe0eced4e98a852307997992afdb5"
+            },
+            "SKILL.md": {
+              "executable": false,
+              "sha256": "7b0c0bf1e125688e35103031d50a18c039903a89b2c6e1141eb7885eb790cbb2"
+            },
+            "scripts/agents-usage": {
+              "executable": true,
+              "sha256": "4293ed3b607ac28b9f3230c84dd45cce080090815ad1ba790193b95e7b194ea2"
+            }
+          }
+        },
         "skills/avp-mvd-alvr-stutter-resolver": {
           "agents": [
             "claude",
             "codex",
             "codex-2nd"
           ],
-          "commit": "395fcd0979ff2d3ed7321f56702ee74e5d19b323",
+          "commit": "fdcaa29a6a6c84d352f9506ef9ae619968ab1d89",
           "files": {
             "README.md": {
               "executable": false,
@@ -121,7 +143,7 @@
             "codex",
             "codex-2nd"
           ],
-          "commit": "395fcd0979ff2d3ed7321f56702ee74e5d19b323",
+          "commit": "fdcaa29a6a6c84d352f9506ef9ae619968ab1d89",
           "files": {
             "README.md": {
               "executable": false,
@@ -143,7 +165,7 @@
             "codex",
             "codex-2nd"
           ],
-          "commit": "395fcd0979ff2d3ed7321f56702ee74e5d19b323",
+          "commit": "fdcaa29a6a6c84d352f9506ef9ae619968ab1d89",
           "files": {
             "README.md": {
               "executable": false,
@@ -161,7 +183,7 @@
             "codex",
             "codex-2nd"
           ],
-          "commit": "395fcd0979ff2d3ed7321f56702ee74e5d19b323",
+          "commit": "fdcaa29a6a6c84d352f9506ef9ae619968ab1d89",
           "files": {
             "README.md": {
               "executable": false,
@@ -191,7 +213,7 @@
             "codex",
             "codex-2nd"
           ],
-          "commit": "395fcd0979ff2d3ed7321f56702ee74e5d19b323",
+          "commit": "fdcaa29a6a6c84d352f9506ef9ae619968ab1d89",
           "files": {
             "README.md": {
               "executable": false,
@@ -269,7 +291,7 @@
             "codex",
             "codex-2nd"
           ],
-          "commit": "395fcd0979ff2d3ed7321f56702ee74e5d19b323",
+          "commit": "fdcaa29a6a6c84d352f9506ef9ae619968ab1d89",
           "files": {
             "README.md": {
               "executable": false,
@@ -407,7 +429,7 @@
             "codex",
             "codex-2nd"
           ],
-          "commit": "395fcd0979ff2d3ed7321f56702ee74e5d19b323",
+          "commit": "fdcaa29a6a6c84d352f9506ef9ae619968ab1d89",
           "files": {
             "README.md": {
               "executable": false,
@@ -429,7 +451,7 @@
             "codex",
             "codex-2nd"
           ],
-          "commit": "395fcd0979ff2d3ed7321f56702ee74e5d19b323",
+          "commit": "fdcaa29a6a6c84d352f9506ef9ae619968ab1d89",
           "files": {
             "README.md": {
               "executable": false,
@@ -447,7 +469,7 @@
             "codex",
             "codex-2nd"
           ],
-          "commit": "395fcd0979ff2d3ed7321f56702ee74e5d19b323",
+          "commit": "fdcaa29a6a6c84d352f9506ef9ae619968ab1d89",
           "files": {
             "README.md": {
               "executable": false,
@@ -573,7 +595,7 @@
             "codex",
             "codex-2nd"
           ],
-          "commit": "395fcd0979ff2d3ed7321f56702ee74e5d19b323",
+          "commit": "fdcaa29a6a6c84d352f9506ef9ae619968ab1d89",
           "files": {
             "README.md": {
               "executable": false,
@@ -591,7 +613,7 @@
             "codex",
             "codex-2nd"
           ],
-          "commit": "395fcd0979ff2d3ed7321f56702ee74e5d19b323",
+          "commit": "fdcaa29a6a6c84d352f9506ef9ae619968ab1d89",
           "files": {
             "README.md": {
               "executable": false,
@@ -609,7 +631,7 @@
             "codex",
             "codex-2nd"
           ],
-          "commit": "395fcd0979ff2d3ed7321f56702ee74e5d19b323",
+          "commit": "fdcaa29a6a6c84d352f9506ef9ae619968ab1d89",
           "files": {
             "README.md": {
               "executable": false,
@@ -627,7 +649,7 @@
             "codex",
             "codex-2nd"
           ],
-          "commit": "395fcd0979ff2d3ed7321f56702ee74e5d19b323",
+          "commit": "fdcaa29a6a6c84d352f9506ef9ae619968ab1d89",
           "files": {
             "README.md": {
               "executable": false,
@@ -644,12 +666,6 @@
     "local": {
       "metadata": {},
       "skills": {
-        "agents-usage": {
-          "agents": [
-            "claude"
-          ],
-          "commit": "local"
-        },
         "maintain-skills": {
           "agents": [
             "claude",

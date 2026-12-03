@@ -1,0 +1,251 @@
+#!/usr/bin/env python3
+"""Sum Claude Code and Codex token usage from local transcripts, by project, day, model or agent."""
+import argparse
+import json
+import os
+import re
+from collections import defaultdict
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+FIELDS = ("input_tokens", "output_tokens", "cache_read_input_tokens", "cache_creation_input_tokens")
+HEADERS = ("input", "output", "cache read", "cache write")
+# The receiver of the first tmux-ask message a session gets is that agent's name.
+AGENT_NAME = re.compile(r"\[(?:request|notice|reply) from \S+ to ([\w.~]+-\S+) via tmux-ask")
+WORKTREE = re.compile(r"/\.?worktrees/.*$")
+
+
+def claude_home():
+    return Path(os.environ.get("CLAUDE_CONFIG_DIR") or Path.home() / ".claude").expanduser()
+
+
+def codex_homes(extra):
+    """$CODEX_HOME or ~/.codex, then AGENTS_USAGE_CODEX_HOMES (path-separated) and --codex-home entries."""
+    paths = [os.environ.get("CODEX_HOME") or Path.home() / ".codex"]
+    paths += [p for p in os.environ.get("AGENTS_USAGE_CODEX_HOMES", "").split(os.pathsep) if p]
+    paths += extra
+    homes = []
+    for path in paths:
+        home = Path(path).expanduser()
+        if home not in homes:
+            homes.append(home)
+    return homes
+
+
+def session_records():
+    """tmux-agents session records, which name Codex agents."""
+    state = os.environ.get("XDG_STATE_HOME") or Path.home() / ".local" / "state"
+    return Path(state).expanduser() / "tmux-agents" / "default" / "sessions"
+
+
+def user_text(message):
+    content = message.get("content")
+    if isinstance(content, str):
+        return content
+    if isinstance(content, list):
+        return "\n".join(block.get("text", "") for block in content
+                         if isinstance(block, dict) and block.get("type") == "text")
+    return ""
+
+
+def scan(root, since):
+    """Return (usage records, session id -> agent name)."""
+    seen, rows, names = set(), [], {}
+    for path in root.rglob("*.jsonl"):
+        with path.open(errors="replace") as f:
+            for line in f:
+                try:
+                    entry = json.loads(line)
+                except json.JSONDecodeError:
+                    continue
+                message = entry.get("message") or {}
+                session = entry.get("sessionId") or path.stem
+                # Skill text loaded into a session is a meta entry and quotes "from X to Y" examples.
+                if (entry.get("type") == "user" and not entry.get("isMeta")
+                        and session not in names and "via tmux-ask" in line):
+                    match = AGENT_NAME.search(user_text(message))
+                    if match:
+                        names[session] = match.group(1)
+                usage = message.get("usage")
+                stamp = entry.get("timestamp")
+                if not usage or not stamp:
+                    continue
+                # One API response is logged once per content block; count it once.
+                key = entry.get("requestId") or message.get("id") or entry.get("uuid")
+                if key in seen:
+                    continue
+                seen.add(key)
+                when = datetime.fromisoformat(stamp.replace("Z", "+00:00")).astimezone()
+                if when >= since:
+                    rows.append((entry, message, usage, when, session))
+    return rows, names
+
+
+def tmux_agent_names():
+    """Session id -> agent name from tmux-agents session records."""
+    names = {}
+    for path in session_records().rglob("*"):
+        if not path.is_file():
+            continue
+        fields = dict(line.split("=", 1) for line in path.read_text(errors="replace").splitlines() if "=" in line)
+        # Records from before v2 (.pre-ids-v1) have no name; their file name is the task name.
+        if fields.get("id"):
+            names[fields["id"]] = fields.get("name") or path.name
+    return names
+
+
+def scan_codex(home, since):
+    """Return usage records shaped like scan()'s, from one Codex home's rollout files.
+
+    Codex input_tokens includes cached input and output_tokens includes reasoning, so
+    input is reported net of cache reads to match Claude's columns. Codex logs no cache writes.
+    """
+    seen, rows, names = set(), [], {}
+    for path in (home / "sessions").rglob("*.jsonl"):
+        if datetime.fromtimestamp(path.stat().st_mtime).astimezone() < since:
+            continue
+        cwd, model = "?", "?"
+        with path.open(errors="replace") as f:
+            for line in f:
+                try:
+                    entry = json.loads(line)
+                except json.JSONDecodeError:
+                    continue
+                payload = entry.get("payload") or {}
+                kind = entry.get("type")
+                if kind in ("session_meta", "turn_context"):
+                    cwd = payload.get("cwd") or cwd
+                    model = payload.get("model") or model
+                    continue
+                if kind == "response_item" and "via tmux-ask" in line:
+                    session = payload.get("session_id") or path.stem
+                    match = AGENT_NAME.search(json.dumps(payload.get("content")))
+                    if match and session not in names:
+                        names[session] = match.group(1)
+                    continue
+                if kind != "token_usage_record":
+                    continue
+                key = payload.get("response_id")
+                if key in seen:
+                    continue
+                seen.add(key)
+                when = datetime.fromisoformat(entry["timestamp"].replace("Z", "+00:00")).astimezone()
+                if when < since:
+                    continue
+                raw = payload.get("usage") or {}
+                cached = raw.get("cached_input_tokens") or 0
+                usage = {
+                    "input_tokens": (raw.get("input_tokens") or 0) - cached,
+                    "output_tokens": raw.get("output_tokens") or 0,
+                    "cache_read_input_tokens": cached,
+                    "cache_creation_input_tokens": raw.get("cache_write_input_tokens") or 0,
+                }
+                # Guardian review threads share their parent's session_id, so they count for that agent.
+                session = payload.get("session_id") or path.stem
+                rows.append(({"cwd": cwd}, {"model": model}, usage, when, session))
+    return rows, names
+
+
+def project_name(entry):
+    cwd = WORKTREE.sub("", entry.get("cwd") or "?")
+    home = str(Path.home())
+    return "~" + cwd[len(home):] if cwd.startswith(home) else cwd
+
+
+def request_columns(row, count):
+    # Context read per request: everything except output tokens.
+    context = row[0] + row[2] + row[3]
+    return f"  {count:>9,}  {context // max(count, 1):>11,}"
+
+
+def parse_since(text):
+    try:
+        when = datetime.strptime(text, "%H:%M")
+        return datetime.now().astimezone().replace(hour=when.hour, minute=when.minute, second=0, microsecond=0)
+    except ValueError:
+        pass
+    try:
+        return datetime.fromisoformat(text).astimezone()
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"expected HH:MM or YYYY-MM-DD[THH:MM], got {text!r}")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--days", type=int, default=7, help="look back this many days (default 7)")
+    parser.add_argument("--by", choices=("project", "day", "model", "project-day", "agent", "session"),
+                        default="project-day")
+    parser.add_argument("--today", action="store_true", help="only count usage since local midnight")
+    parser.add_argument("--since", type=parse_since,
+                        help="only count usage from this local time: HH:MM today, or YYYY-MM-DD[THH:MM]")
+    parser.add_argument("--limit", type=int, default=0, help="show only the top N rows")
+    parser.add_argument("--source", choices=("claude", "codex", "all"), default="claude",
+                        help="claude transcripts, codex homes, or both; non-claude rows are keyed by account")
+    parser.add_argument("--codex-home", action="append", default=[], metavar="PATH",
+                        help="extra Codex home to read, repeatable; $CODEX_HOME or ~/.codex is always read")
+    args = parser.parse_args()
+
+    since = datetime.now(timezone.utc).astimezone() - timedelta(days=args.days)
+    if args.today:
+        since = datetime.now().astimezone().replace(hour=0, minute=0, second=0, microsecond=0)
+    if args.since:
+        since = args.since
+    sources = []
+    if args.source in ("claude", "all"):
+        sources.append(("claude", scan(claude_home() / "projects", since)))
+    if args.source in ("codex", "all"):
+        records = tmux_agent_names()
+        for home in codex_homes(args.codex_home):
+            if (home / "sessions").is_dir():
+                rows, names = scan_codex(home, since)
+                sources.append((home.name.lstrip("."), (rows, {**names, **records})))
+    # Claude and Codex count tokens differently, so other sources get an account column and their own totals.
+    by_account = args.source != "claude"
+    totals = defaultdict(lambda: [0] * len(FIELDS))
+    requests = defaultdict(int)
+    for account, (rows, names) in sources:
+        for entry, message, usage, when, session in rows:
+            project = project_name(entry)
+            agent = names.get(session, "(unnamed)")
+            key = {
+                "project": (project,),
+                "day": (when.strftime("%Y-%m-%d"),),
+                "model": (message.get("model", "?"),),
+                "project-day": (when.strftime("%Y-%m-%d"), project),
+                "agent": (agent, project),
+                "session": (session[:8], agent, project),
+            }[args.by]
+            if by_account:
+                key = (account,) + key
+            row = totals[key]
+            requests[key] += 1
+            for i, field in enumerate(FIELDS):
+                row[i] += usage.get(field) or 0
+
+    if not totals:
+        print(f"no usage since {since:%Y-%m-%d %H:%M}")
+        return
+    if args.by in ("day", "project-day"):
+        order = sorted(totals.items())
+    else:
+        order = sorted(totals.items(), key=lambda item: -sum(item[1]))
+    groups = defaultdict(list)
+    for key in totals:
+        groups[key[0] if by_account else "total"].append(key)
+    if args.limit:
+        order = order[:args.limit]
+    width = max(len("  ".join(key)) for key, _ in order)
+    width = max([width] + [len(f"{name} total") for name in groups])
+    print(f"{args.by:<{width}}  " + "  ".join(f"{h:>12}" for h in HEADERS)
+          + f"  {'total':>13}  {'requests':>9}  {'avg context':>11}")
+    for key, row in order:
+        print(f"{'  '.join(key):<{width}}  " + "  ".join(f"{n:>12,}" for n in row)
+              + f"  {sum(row):>13,}" + request_columns(row, requests[key]))
+    for name, keys in sorted(groups.items()):
+        grand = [sum(column) for column in zip(*(totals[key] for key in keys))]
+        label = f"{name} total" if by_account else "total"
+        print(f"{label:<{width}}  " + "  ".join(f"{n:>12,}" for n in grand)
+              + f"  {sum(grand):>13,}" + request_columns(grand, sum(requests[key] for key in keys)))
+
+if __name__ == "__main__":
+    main()

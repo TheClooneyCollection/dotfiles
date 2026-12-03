@@ -68,6 +68,7 @@ __pycache__/
 !/.codex/skills/agent-chain
 !/.codex/skills/design-lab
 !/.codex/skills/docs-preview
+!/.codex/skills/agents-usage
 !/.codex/skills/engineering-standards
 !/.codex/skills/catch-up
 !/.codex/skills/grilling
@@ -105,6 +106,7 @@ __pycache__/
 !/.codex-2nd/skills/agent-chain
 !/.codex-2nd/skills/design-lab
 !/.codex-2nd/skills/docs-preview
+!/.codex-2nd/skills/agents-usage
 !/.codex-2nd/skills/engineering-standards
 !/.codex-2nd/skills/catch-up
 !/.codex-2nd/skills/grilling
