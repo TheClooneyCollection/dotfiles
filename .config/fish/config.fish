@@ -5,6 +5,8 @@ end
 fish_add_path /opt/homebrew/bin ~/.bin ~/.bin/tmux ~/.local/bin /opt/homebrew/opt/python/libexec/bin
 # tmux-agents: the second Codex account, for tmux-spawn codex-2nd
 set -gx TMUX_AGENTS_CODEX_HOMES "codex-2nd=$HOME/.codex-2nd"
+# agents-usage skill: also count the second Codex account
+set -gx AGENTS_USAGE_CODEX_HOMES "$HOME/.codex-2nd"
 
 # Everything below is for interactive shells. Non-interactive ones (`fish -c`,
 # which runs every tmux popup) stop here, so they start in ~10ms instead of
