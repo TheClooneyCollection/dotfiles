@@ -31,6 +31,7 @@ __pycache__/
 !/.claude/skills/tmux-agents-perf
 !/.claude/skills/agent-chain
 !/.claude/skills/design-lab
+!/.claude/skills/docs-preview
 !/.claude/skills/engineering-standards
 !/.claude/skills/catch-up
 !/.claude/skills/grilling
@@ -66,6 +67,7 @@ __pycache__/
 !/.codex/skills/tmux-agents-perf
 !/.codex/skills/agent-chain
 !/.codex/skills/design-lab
+!/.codex/skills/docs-preview
 !/.codex/skills/engineering-standards
 !/.codex/skills/catch-up
 !/.codex/skills/grilling
@@ -102,6 +104,7 @@ __pycache__/
 !/.codex-2nd/skills/tmux-agents-perf
 !/.codex-2nd/skills/agent-chain
 !/.codex-2nd/skills/design-lab
+!/.codex-2nd/skills/docs-preview
 !/.codex-2nd/skills/engineering-standards
 !/.codex-2nd/skills/catch-up
 !/.codex-2nd/skills/grilling

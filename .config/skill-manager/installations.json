@@ -67,6 +67,14 @@
       },
       {
         "collection": "clooney",
+        "link": ".claude/skills/docs-preview",
+        "path": "skills/docs-preview",
+        "skill": "docs-preview",
+        "source": ".agents/skills/clooney/skills/docs-preview",
+        "symlink_target": "../../.agents/skills/clooney/skills/docs-preview"
+      },
+      {
+        "collection": "clooney",
         "link": ".claude/skills/engineering-standards",
         "path": "skills/engineering-standards",
         "skill": "engineering-standards",
@@ -253,6 +261,14 @@
       },
       {
         "collection": "clooney",
+        "link": ".codex/skills/docs-preview",
+        "path": "skills/docs-preview",
+        "skill": "docs-preview",
+        "source": ".agents/skills/clooney/skills/docs-preview",
+        "symlink_target": "../../.agents/skills/clooney/skills/docs-preview"
+      },
+      {
+        "collection": "clooney",
         "link": ".codex/skills/engineering-standards",
         "path": "skills/engineering-standards",
         "skill": "engineering-standards",
@@ -428,6 +444,14 @@
         "skill": "design-lab",
         "source": ".agents/skills/clooney/skills/design-lab",
         "symlink_target": "../../.agents/skills/clooney/skills/design-lab"
+      },
+      {
+        "collection": "clooney",
+        "link": ".codex-2nd/skills/docs-preview",
+        "path": "skills/docs-preview",
+        "skill": "docs-preview",
+        "source": ".agents/skills/clooney/skills/docs-preview",
+        "symlink_target": "../../.agents/skills/clooney/skills/docs-preview"
       },
       {
         "collection": "clooney",
