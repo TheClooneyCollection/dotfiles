@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Browse windows across all sessions, with the active pane as the preview.
+# Browse current-session windows; Ctrl-T includes other sessions.
 set -euo pipefail
 
 client=''
@@ -63,14 +63,29 @@ current_window="${context##*$'\t'}"
 work="$(mktemp -d "${TMPDIR:-/tmp}/tmux-window-picker.XXXXXX")"
 trap 'rm -rf "$work"' EXIT
 
+# Formats inherit active-pane options. Read explicit session/window options
+# in one command queue, so a narrower @hidden=0 cannot mask a hidden owner.
+tmux ${tmux_args[@]+"${tmux_args[@]}"} list-windows -a -F $'#{session_id}:#{window_id}\t#{session_name}\t#{session_name}:#{window_index} #{window_name}\t#{window_panes}\t#{session_id}\t#{window_id}\t#{session_group}\t#{@window_picker_visit}\t#{@window_picker_score}\t#{@window_picker_last}' > "$work/windows"
+session_ids="$(tmux ${tmux_args[@]+"${tmux_args[@]}"} list-sessions -F '#{session_id}')"
+option_queries=()
+while IFS= read -r session; do
+  option_queries+=(display-message -p "$session" ';' show-option -qv -t "$session" @hidden ';')
+done <<< "$session_ids"
+window_ids="$(awk -F '\t' '!seen[$6]++ { print $6 }' "$work/windows")"
+while IFS= read -r window; do
+  option_queries+=(display-message -p "$window" ';' show-option -wqv -t "$window" @hidden ';')
+done <<< "$window_ids"
+tmux ${tmux_args[@]+"${tmux_args[@]}"} "${option_queries[@]}" |
+  awk '/^[$@][0-9]+$/ { target = $0; next } $0 == "1" || tolower($0) == "true" { print target }' > "$work/hidden"
+
 # Keep stable session/window IDs hidden, including the session for linked windows.
 # Grouped sessions share windows, so list each window once per group, from the
 # client's own session when it is in the group. Skip tmux-agents' hidden
-# agents-* sessions, and pad the searched label so the pane counts line up; the
+# agents-* sessions and hidden sessions/windows. Pad labels so counts line up; the
 # tab after the padding keeps --nth on the label.
-rows="$(tmux ${tmux_args[@]+"${tmux_args[@]}"} list-windows -a -F $'#{session_id}:#{window_id}\t#{session_name}\t#{session_name}:#{window_index} #{window_name}\t#{window_panes}\t#{session_id}\t#{window_id}\t#{session_group}\t#{@window_picker_visit}\t#{@window_picker_score}\t#{@window_picker_last}' |
-  awk -F '\t' -v current="$current" -v now="$(date +%s)" '
-    $2 ~ /^agents-/ { next }
+rows="$(awk -F '\t' -v current="$current" -v now="$(date +%s)" '
+    FILENAME == ARGV[1] { hidden[$1] = 1; next }
+    $2 ~ /^agents-/ || $5 in hidden || $6 in hidden { next }
     { key = ($7 != "" ? $7 : $5) SUBSEP $6
       if (key in row) { if ($5 != current) next; i = row[key] }
       else { i = row[key] = ++n }
@@ -86,32 +101,50 @@ rows="$(tmux ${tmux_args[@]+"${tmux_args[@]}"} list-windows -a -F $'#{session_id
       for (i = 1; i <= n; i++) if (length(label[i]) > width) width = length(label[i])
       for (i = 1; i <= n; i++)
         printf "%d\t%.12f\t%d\t%s\t%s\t%-*s\t[%d %s]\n", visited[i], score[i], i, last[i], id[i], width, label[i], panes[i], (panes[i] == 1 ? "pane" : "panes")
-    }')"
+    }' "$work/hidden" "$work/windows")"
 [ -n "$rows" ] || { printf 'tmux-window-picker: no windows to show.\n' >&2; exit 0; }
-printf '%s\n' "$rows" | cut -f5- > "$work/original"
-printf '%s\n' "$rows" | sort -t $'\t' -k1,1nr -k2,2nr -k3,3n | cut -f5- > "$work/ranked"
-printf -v original_cmd 'cat %q' "$work/original"
-printf -v ranked_cmd 'cat %q' "$work/ranked"
-# Start on the most recently visited window other than the current one, in
-# both orders; fall back to the first row when there is no history.
-last_id="$(printf '%s\n' "$rows" | awk -F '\t' -v current_window="$current_window" '
-  $4 != "" && substr($5, index($5, ":") + 1) != current_window && $4 + 0 > best + 0 { best = $4; id = $5 }
-  END { print id }')"
-row_of() { awk -F '\t' -v id="$1" '$1 == id { print NR; exit }' "$2"; }
-ranked_pos="$(row_of "$last_id" "$work/ranked")"
-original_pos="$(row_of "$last_id" "$work/original")"
-# reload is asynchronous, so position the cursor on the load event, which fires
-# once the initial list and each reloaded list are complete.
-place="if [[ \$FZF_PROMPT == 'Frequent> ' ]]; then printf 'pos(%s)' '${ranked_pos:-1}'; else printf 'pos(%s)' '${original_pos:-1}'; fi"
-# Typing filters: move to the best match; clearing the query restores the start row.
+# Build both scopes from the same hidden-filtered snapshot. Keep sorting and
+# scope independent; reopening the picker always starts in this session.
+# Set the cursor on load after asynchronous reloads; typed queries jump to
+# the first match and clearing the query restores the last-visited position.
+place='case "$FZF_PROMPT" in '
+toggle_sort='case "$FZF_PROMPT" in '
+toggle_scope='case "$FZF_PROMPT" in '
+for scope in current all; do
+  scope_rows="$rows"
+  if [ "$scope" = current ]; then
+    scope_rows="$(printf '%s\n' "$rows" | awk -F '\t' -v session="$current" 'index($5, session ":") == 1')"
+  fi
+  printf '%s\n' "$scope_rows" | awk 'NF' | cut -f5- > "$work/$scope-original"
+  printf '%s\n' "$scope_rows" | awk 'NF' | sort -t $'\t' -k1,1nr -k2,2nr -k3,3n | cut -f5- > "$work/$scope-ranked"
+  last_id="$(printf '%s\n' "$scope_rows" | awk -F '\t' -v current_window="$current_window" '
+    $4 != "" && substr($5, index($5, ":") + 1) != current_window && $4 + 0 > best + 0 { best = $4; id = $5 }
+    END { print id }')"
+  if [ "$scope" = current ]; then other_scope=all; else other_scope=current; fi
+  for order in ranked original; do
+    if [ "$order" = ranked ]; then other_order=original; else other_order=ranked; fi
+    prompt="$scope/$order> "
+    pos="$(awk -F '\t' -v id="$last_id" '$1 == id { print NR; exit }' "$work/$scope-$order")"
+    printf -v clause "%q) printf '%%s' %q ;; " "$prompt" "pos(${pos:-1})"
+    place+="$clause"
+    printf -v reload_sort 'cat %q' "$work/$scope-$other_order"
+    printf -v reload_scope 'cat %q' "$work/$other_scope-$order"
+    printf -v clause "%q) printf '%%s' %q ;; " "$prompt" "change-prompt($scope/$other_order> )+reload($reload_sort)"
+    toggle_sort+="$clause"
+    printf -v clause "%q) printf '%%s' %q ;; " "$prompt" "change-prompt($other_scope/$order> )+reload($reload_scope)"
+    toggle_scope+="$clause"
+  done
+done
+place+='esac'
+toggle_sort+='esac'
+toggle_scope+='esac'
 retype="if [[ -n \$FZF_QUERY ]]; then printf first; else $place; fi"
-toggle="if [[ \$FZF_PROMPT == 'Frequent> ' ]]; then printf '%s' 'change-prompt(windows> )+reload($original_cmd)'; else printf '%s' 'change-prompt(Frequent> )+reload($ranked_cmd)'; fi"
 # Quote the command for fzf's shell; {1} is the hidden target, quoted by fzf.
 printf -v preview '%q ' tmux ${tmux_args[@]+"${tmux_args[@]}"} capture-pane -ep -J -S -300 -t
-selection="$(cat "$work/ranked" | fzf --no-multi --reverse --no-sort \
+selection="$(cat "$work/current-ranked" | fzf --no-multi --reverse --no-sort \
   --delimiter=$'\t' --with-nth=2.. --nth=1 --tiebreak=begin,index \
-  --prompt='Frequent> ' --bind="load:transform:$place" --bind="change:transform:$retype" --bind="ctrl-s:transform:$toggle" \
-  --header='ctrl-s toggle Frequent / session order · enter switch · esc cancel' --with-shell='bash -c' \
+  --prompt='current/ranked> ' --bind="load:transform:$place" --bind="change:transform:$retype" --bind="ctrl-s:transform:$toggle_sort" --bind="ctrl-t:transform:$toggle_scope" \
+  --header='ctrl-t current / all sessions · ctrl-s ranked / window order · enter switch · esc cancel' --with-shell='bash -c' \
   --preview="${preview}{1}" --preview-window='right,60%,follow')" || exit 0
 [ -n "$selection" ] || exit 0
 target="${selection%%$'\t'*}"
