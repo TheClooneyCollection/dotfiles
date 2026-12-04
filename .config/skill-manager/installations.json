@@ -139,6 +139,14 @@
       },
       {
         "collection": "clooney",
+        "link": ".claude/skills/tmux-workspace",
+        "path": "skills/tmux-workspace",
+        "skill": "tmux-workspace",
+        "source": ".agents/skills/clooney/skills/tmux-workspace",
+        "symlink_target": "../../.agents/skills/clooney/skills/tmux-workspace"
+      },
+      {
+        "collection": "clooney",
         "link": ".claude/skills/wrap-up",
         "path": "skills/wrap-up",
         "skill": "wrap-up",
@@ -333,6 +341,14 @@
       },
       {
         "collection": "clooney",
+        "link": ".codex/skills/tmux-workspace",
+        "path": "skills/tmux-workspace",
+        "skill": "tmux-workspace",
+        "source": ".agents/skills/clooney/skills/tmux-workspace",
+        "symlink_target": "../../.agents/skills/clooney/skills/tmux-workspace"
+      },
+      {
+        "collection": "clooney",
         "link": ".codex/skills/wrap-up",
         "path": "skills/wrap-up",
         "skill": "wrap-up",
@@ -524,6 +540,14 @@
         "skill": "tiny-slice",
         "source": ".agents/skills/clooney/skills/tiny-slice",
         "symlink_target": "../../.agents/skills/clooney/skills/tiny-slice"
+      },
+      {
+        "collection": "clooney",
+        "link": ".codex-2nd/skills/tmux-workspace",
+        "path": "skills/tmux-workspace",
+        "skill": "tmux-workspace",
+        "source": ".agents/skills/clooney/skills/tmux-workspace",
+        "symlink_target": "../../.agents/skills/clooney/skills/tmux-workspace"
       },
       {
         "collection": "clooney",

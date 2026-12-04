@@ -258,3 +258,7 @@ __pycache__/
 
 # Skill manager source configuration and installation records.
 !.config/skill-manager/
+
+!/.claude/skills/tmux-workspace
+!/.codex/skills/tmux-workspace
+!/.codex-2nd/skills/tmux-workspace

@@ -1,0 +1,333 @@
+#!/usr/bin/env python3
+"""Independent, reversible tmux workspaces. Requires Python 3.9+ and tmux."""
+import argparse
+import fcntl
+import hashlib
+import json
+import os
+import re
+import shlex
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+STATE = '@tmux_workspace_state'
+OWNER = '@tmux_workspace_owner'
+HOLD = 'tw-hold-'
+IDLE = 'exec sleep 2147483647'
+
+
+class Error(Exception):
+    pass
+
+
+class Workspace:
+    def __init__(self, run):
+        self.run = run
+        self.identity = run('display-message', '-p', '#{socket_path}|#{pid}|#{start_time}')
+        raw = run('show-options', '-gqv', STATE)
+        self.state = json.loads(raw) if raw else {'server': self.identity, 'workspaces': {}}
+        if self.state['server'] != self.identity:
+            raise Error('Saved state belongs to a different tmux server.')
+
+    def save(self):
+        self.run('set-option', '-g', STATE, json.dumps(self.state, separators=(',', ':')))
+
+    def sessions(self):
+        rows = self.run('list-sessions', '-F', '#{session_id}\t#{session_name}\t#{session_group}').splitlines()
+        return {r[0]: {'name': r[1], 'group': r[2]} for r in (line.split('\t') for line in rows)}
+
+    def links(self):
+        rows = self.run('list-windows', '-a', '-F', '#{session_id}\t#{window_index}\t#{window_id}').splitlines()
+        return [(s, int(i), w) for s, i, w in (line.split('\t') for line in rows)]
+
+    def option(self, target, name, window=False):
+        return self.run('show-options', '-wqv' if window else '-qv', '-t', target, name)
+
+    def set_hidden(self, window, value):
+        if value is None:
+            self.run('set-option', '-wu', '-t', window, '@hidden')
+        else:
+            self.run('set-option', '-w', '-t', window, '@hidden', value)
+
+    def original_hidden(self, window):
+        raw = self.run('show-options', '-w', '-t', window)
+        return self.option(window, '@hidden', True) if any(x.startswith('@hidden ') for x in raw.splitlines()) else None
+
+    def validate_owned(self, record):
+        sessions = self.sessions()
+        for key in ('session', 'holding'):
+            sid = record.get(key)
+            if sid and sid not in sessions and record.get('phase') == 'cleaning':
+                continue
+            if sid and (sid not in sessions or self.option(sid, OWNER) not in ([record['name'], ''] if record.get('phase') == 'cleaning' else [record['name']])):
+                raise Error(f'Managed {key} changed or disappeared; state retained for inspection.')
+        for key in ('session', 'holding'):
+            if record.get(key) in sessions and sessions[record[key]]['group']:
+                raise Error('Managed destination and holding sessions must remain independent.')
+
+    def prepare(self, name, source, include, hide):
+        if not re.fullmatch(r'[A-Za-z0-9_-]+', name) or name.startswith(('agents-', HOLD)):
+            raise Error('Use a simple workspace name, excluding agents- and tw-hold- prefixes.')
+        sessions = self.sessions()
+        source_ids = [s for s, v in sessions.items() if v['name'] == source or s == source]
+        if len(source_ids) != 1:
+            raise Error('Source session does not exist or is ambiguous.')
+        src = source_ids[0]
+        record = self.state['workspaces'].get(name)
+        if record:
+            self.validate_owned(record)
+            if record['source'] != src:
+                raise Error('Workspace belongs to another source session.')
+        elif any(v['name'] in (name, HOLD + name) for v in sessions.values()):
+            raise Error('Destination or holding session exists but is unmanaged.')
+        if src == (record or {}).get('session'):
+            raise Error('Source cannot be the destination.')
+        links = self.links()
+        available = {w for s, _, w in links if s == src}
+        existing = set((record or {}).get('hidden', {}))
+        effective_include = set(include or (record or {}).get('included', []))
+        if effective_include & set(hide) or set(include) & existing:
+            raise Error('A window cannot be both included and hidden; restore it first.')
+        for w in include + hide:
+            if not re.fullmatch(r'@\d+', w) or (w not in available and w not in existing):
+                raise Error(f'{w}: expected a stable window ID linked to the source.')
+        if record:
+            for key, expected in [('session', name), ('holding', HOLD + name)]:
+                for sid, info in sessions.items():
+                    if info['name'] == expected and sid != record.get(key) and self.option(sid, OWNER) != name:
+                        raise Error('Destination or holding session exists but is unmanaged.')
+        if record and include:
+            for w in set(record['included']) - set(include):
+                if not any(s != record.get('session') and win == w for s, _, win in links):
+                    raise Error(f'{w}: cannot remove the only remaining link; restore first.')
+        affected = set(include + hide)
+        for other, other_record in self.state['workspaces'].items():
+            if other != name and affected & (set(other_record['hidden']) | set(other_record['included'])):
+                raise Error(f'Window belongs to workspace {other}; restore that workspace first.')
+        if record and record.get('phase') in ('restoring', 'cleaning'):
+            raise Error('Restore is pending; finish restore before applying again.')
+        return src, record
+
+    def new_session(self, name, owner, hidden=False):
+        # One tmux command queue sets ownership together with session creation.
+        out = self.run('new-session', '-d', '-s', name, '-P', '-F', '#{session_id}', IDLE,
+                       ';', 'set-option', '-t', name, OWNER, owner,
+                       ';', 'set-option', '-w', '-t', name + ':', OWNER, owner,
+                       ';', 'set-option', '-t', name, '@hidden', '1' if hidden else '0')
+        return out.splitlines()[0]
+
+    def scratch(self, window, name):
+        if self.option(window, OWNER, True) != name:
+            return False
+        panes, start = self.run(
+            'display-message', '-p', '-t', window,
+            '#{window_panes}\t#{pane_start_command}').split('\t')
+        return panes == '1' and shlex.split(start) in ([IDLE], shlex.split(IDLE))
+
+    def anchor(self, sid, record):
+        links = [x for x in self.links() if x[0] == sid]
+        if len(links) == 1:
+            # Tag the placeholder in the same queue as creation for retry cleanup.
+            index = max(i for _, i, _ in links) + 1
+            target = f'{sid}:{index}'
+            self.run('new-window', '-d', '-t', target, '-n', 'workspace-keepalive', IDLE,
+                     ';', 'set-option', '-w', '-t', target, OWNER, record['name'])
+
+    def apply(self, name, source, include, hide, create=True):
+        src, record = self.prepare(name, source, include, hide)
+        if not record:
+            record = {'name': name, 'source': src, 'hidden': {}, 'included': [], 'phase': 'applying'}
+            self.state['workspaces'][name] = record
+            self.save()
+        # A failed creation can be resumed from its ownership tag.
+        for key, session_name, hidden in [('session', name, False), ('holding', HOLD + name, True)]:
+            if key == 'session' and not create:
+                continue
+            if key == 'holding' and not hide:
+                continue
+            if not record.get(key):
+                found = [s for s, v in self.sessions().items() if v['name'] == session_name]
+                if found:
+                    if self.option(found[0], OWNER) != name:
+                        raise Error('Session name occupied during operation.')
+                    record[key] = found[0]
+                else:
+                    record[key] = self.new_session(session_name, name, hidden)
+                self.save()
+        if include:
+            for w in list(record['included']):
+                if w not in include:
+                    for sid, index, win in self.links():
+                        if sid == record.get('session') and win == w:
+                            self.anchor(sid, record)
+                            self.run('unlink-window', '-k', '-t', f'{sid}:{w}')
+                    record['included'].remove(w)
+                    self.save()
+        for w in include:
+            if w not in record['included']:
+                record['included'].append(w)
+                self.save()
+            if not any(s == record['session'] and win == w for s, _, win in self.links()):
+                self.run('link-window', '-d', '-s', w, '-t', record['session'] + ':')
+        if create and include:
+            sid = record['session']
+            for s, i, w in list(self.links()):
+                if s == sid and self.scratch(w, name):
+                    self.run('unlink-window', '-k', '-t', f'{s}:{i}')
+        sessions = self.sessions()
+        original_links = self.links()
+        for w in hide:
+            if w not in record['hidden']:
+                record['hidden'][w] = {'hidden': self.original_hidden(w), 'links': [
+                    {'session': s, 'index': i, **sessions[s]} for s, i, win in original_links if win == w
+                ]}
+        self.save()
+        for w in hide:
+            holding = record['holding']
+            if not any(s == holding and win == w for s, _, win in self.links()):
+                self.run('link-window', '-d', '-s', w, '-t', holding + ':')
+            self.set_hidden(w, '1')
+            # Group operations propagate; re-read after each unlink.
+            while True:
+                visible = [(s, i) for s, i, win in self.links() if win == w and s != holding]
+                if not visible:
+                    break
+                sid, index = visible[0]
+                self.anchor(sid, record)
+                self.run('unlink-window', '-k', '-t', f'{sid}:{index}')
+        record['phase'] = 'active'
+        self.save()
+        return record
+
+    def restore(self, name):
+        record = self.state['workspaces'].get(name)
+        if not record:
+            raise Error('Unknown workspace.')
+        self.validate_owned(record)
+        sessions = self.sessions()
+        links = self.links()
+        windows = {w for _, _, w in links}
+        # Validate the whole restoration before making any changes.
+        for w, saved in record['hidden'].items():
+            if w not in windows:
+                raise Error(f'{w} disappeared; restore state retained.')
+            for link in saved['links']:
+                sid = link['session']
+                if sid not in sessions or sessions[sid]['group'] != link['group']:
+                    raise Error('Original session disappeared or its group changed; restore state retained.')
+        if record['phase'] != 'cleaning':
+            record['phase'] = 'restoring'
+            self.save()
+        relocated = []
+        for w, saved in list(record['hidden'].items()):
+            for link in saved['links']:
+                sid, index = link['session'], link['index']
+                links = self.links()
+                present = {(s, i): win for s, i, win in links}
+                if present.get((sid, index)) == w:
+                    continue
+                if (sid, index) in present:
+                    # Repeated restore uses the previously allocated replacement.
+                    replacement = link.get('replacement')
+                    if replacement is None and link['group']:
+                        replacement = next((other.get('replacement') for other in saved['links']
+                                            if other['group'] == link['group'] and other['index'] == index
+                                            and other.get('replacement') is not None), None)
+                    if replacement is not None and present.get((sid, replacement)) == w:
+                        continue
+                    used = {i for s, i, _ in links if s == sid}
+                    replacement = next(i for i in range(max(used, default=-1) + 2) if i not in used)
+                    link['replacement'] = replacement
+                    self.save()
+                    relocated.append(f'{w}: {sid}:{index} occupied, restored at {replacement}')
+                    index = replacement
+                self.run('link-window', '-d', '-s', w, '-t', f'{sid}:{index}')
+            self.set_hidden(w, saved['hidden'])
+            # Only unlink our holding link after all originals are back.
+            for sid, index, win in self.links():
+                if sid == record.get('holding') and win == w:
+                    self.run('unlink-window', '-k', '-t', f'{sid}:{index}')
+            del record['hidden'][w]
+            self.save()
+        # Remove only owned scratch windows. User-added windows survive cleanup.
+        record['phase'] = 'cleaning'
+        self.save()
+        for sid, index, w in list(self.links()):
+            if (sid, index, w) in self.links() and self.scratch(w, name):
+                self.run('unlink-window', '-k', '-t', f'{sid}:{index}')
+        for key in ('session', 'holding'):
+            sid = record.get(key)
+            if not sid or sid not in self.sessions():
+                continue
+            for s, i, w in list(self.links()):
+                if s == sid and (w in record['included'] or self.scratch(w, name)):
+                    # An included window whose original link was removed is now user data.
+                    if any(other != sid and win == w for other, _, win in self.links()):
+                        self.run('unlink-window', '-k', '-t', f'{sid}:{w}')
+            if sid in self.sessions():
+                self.run('set-option', '-u', '-t', sid, OWNER)
+                if key == 'holding':
+                    self.run('set-option', '-u', '-t', sid, '@hidden')
+        del self.state['workspaces'][name]
+        self.save()
+        return {'restored': name, 'relocated': relocated}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    socket = parser.add_mutually_exclusive_group()
+    socket.add_argument('-L', metavar='SOCKET')
+    socket.add_argument('-S', metavar='PATH')
+    commands = parser.add_subparsers(dest='command', required=True)
+    for action in ('apply', 'create', 'hide'):
+        cmd = commands.add_parser(action)
+        cmd.add_argument('name')
+        cmd.add_argument('--from', dest='source', required=True)
+        cmd.add_argument('--include', nargs='+', default=[])
+        cmd.add_argument('--hide', nargs='+', default=[])
+    for action in ('status', 'restore'):
+        cmd = commands.add_parser(action)
+        cmd.add_argument('name', nargs='?' if action == 'status' else None)
+    args = parser.parse_args()
+    prefix = ['tmux'] + (['-L', args.L] if args.L else ['-S', args.S] if args.S else [])
+
+    def run(*parts):
+        result = subprocess.run(prefix + list(parts), text=True, capture_output=True)
+        if result.returncode:
+            raise Error(result.stderr.strip() or 'tmux command failed')
+        return result.stdout.rstrip('\n')
+
+    try:
+        identity = run('display-message', '-p', '#{socket_path}|#{pid}|#{start_time}')
+        digest = hashlib.sha256(identity.encode()).hexdigest()
+        lockdir = Path(tempfile.gettempdir()) / f'tmux-workspace-{os.getuid()}'
+        lockdir.mkdir(mode=0o700, exist_ok=True)
+        if lockdir.is_symlink() or lockdir.stat().st_uid != os.getuid():
+            raise Error('Unsafe lock directory.')
+        with (lockdir / digest).open('a') as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            app = Workspace(run)
+            if args.command == 'status':
+                result = app.state['workspaces']
+                if args.name:
+                    if args.name not in result:
+                        raise Error('Unknown workspace.')
+                    result = result[args.name]
+            elif args.command == 'restore':
+                result = app.restore(args.name)
+            else:
+                if args.command == 'hide' and args.include:
+                    raise Error('hide does not accept --include; use apply.')
+                result = app.apply(args.name, args.source, list(dict.fromkeys(args.include)),
+                                   list(dict.fromkeys(args.hide)), args.command != 'hide')
+            print(json.dumps(result, indent=2))
+    except (Error, ValueError, OSError) as exc:
+        print(f'tmux-workspace: {exc}', file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())
