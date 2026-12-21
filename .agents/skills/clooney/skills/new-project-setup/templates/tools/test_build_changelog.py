@@ -41,6 +41,13 @@ class ChangelogTest(unittest.TestCase):
     def test_legacy_fixes_keep_minor_numbers(self):
         result=build([('feat: A','d'),('fix: B','d'),('fix: C','d')],{},legacy=2)
         self.assertEqual([e['version'] for e in reversed(result['entries'])],['v0.1.0','v0.2.0','v0.2.1'])
+    def test_baseline_version_covers_commits_through_the_marked_one(self):
+        records=[('feat: A','d'),('chore: lock','d'),('fix: B','d'),('feat: C','d')]
+        result=build(records,{},scheme='semver',baseline=dict(version='v1.0.0',through='chore: lock'))
+        self.assertEqual([e['version'] for e in reversed(result['entries'])],['v1.0.0','v1.0.1','v1.1.0'])
+        self.assertEqual(result['version'],'v1.1.0')
+        self.assertEqual(build(records[:2],{},scheme='semver',baseline=dict(version='v1.0.0',through='chore: lock'))['version'],'v1.0.0')
+        with self.assertRaises(ValueError):build(records,{},scheme='semver',baseline=dict(version='v1.0.0',through='missing'))
     def test_empty_history(self):
         self.assertEqual(build([],{})['version'],'v0.0.0')
     def test_semver_breaking_subject_bumps_major(self):

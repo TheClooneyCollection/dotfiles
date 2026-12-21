@@ -31,7 +31,7 @@ Look at the target directory before writing. If it already has a `.git` or any f
 3. Fill the placeholders: `{{PROJECT_NAME}}`, `{{DESCRIPTION}}`, and in `AGENTS.md` replace `{{VERSIONING}}` with the body of `versioning/<scheme>.md`. The `## Release` section is read by the `release` skill; its fields grow with the project (version files, checks, post-release steps).
 4. Changelog notes on:
    - Keep `docs/development/changelog-notes/`, `tools/build_changelog.py`, `tools/test_build_changelog.py` and `scripts/refresh-changelog.sh` (executable).
-   - Write `tools/build_changelog.json` as `{"scheme": "<scheme>"}`. The defaults generate `CHANGELOG.md` at the root; the other settings (`json`, `version_file` outputs, `notes_dir`) are documented at the top of `build_changelog.py`, so add them only when the project asks.
+   - Write `tools/build_changelog.json` as `{"scheme": "<scheme>"}`. The defaults generate `CHANGELOG.md` at the root; the other settings (`json`, `version_file` outputs, `notes_dir`, and `baseline` to start versions from an existing tag, e.g. `{"version": "v1.0.0", "through": "<last commit subject in it>"}`) are documented at the top of `build_changelog.py`, so add them only when the project asks.
    - Add `- [Changelog notes](changelog-notes/README.md): one note file per feat/fix commit.` to `docs/development/README.md`.
    - Replace `{{CHANGELOG}}` in `AGENTS.md` with `Every feat and fix commit adds its own changelog note file, then refreshes CHANGELOG.md: see [docs/development/changelog-notes/README.md](docs/development/changelog-notes/README.md).`
    - Run `python3 tools/test_build_changelog.py` and `python3 tools/build_changelog.py` (writes the empty `CHANGELOG.md`).

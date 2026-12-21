@@ -27,7 +27,7 @@
     "clooney": {
       "metadata": {
         "LICENSE": {
-          "commit": "9b89b9f6587d2c287845d4fd539f927a6e17ae42",
+          "commit": "6a9cb939daf2f74a311960b512f8c8fd4f565ffc",
           "fingerprint": {
             "executable": false,
             "sha256": "9eebe8ab42f3f2a4f76660abd042782336baa03912f2aae62b661b1b15444cad"
@@ -41,7 +41,7 @@
             "codex",
             "codex-2nd"
           ],
-          "commit": "9b89b9f6587d2c287845d4fd539f927a6e17ae42",
+          "commit": "6a9cb939daf2f74a311960b512f8c8fd4f565ffc",
           "files": {
             "README.md": {
               "executable": false,
@@ -59,7 +59,7 @@
             "codex",
             "codex-2nd"
           ],
-          "commit": "9b89b9f6587d2c287845d4fd539f927a6e17ae42",
+          "commit": "6a9cb939daf2f74a311960b512f8c8fd4f565ffc",
           "files": {
             "README.md": {
               "executable": false,
@@ -85,7 +85,7 @@
             "codex",
             "codex-2nd"
           ],
-          "commit": "9b89b9f6587d2c287845d4fd539f927a6e17ae42",
+          "commit": "6a9cb939daf2f74a311960b512f8c8fd4f565ffc",
           "files": {
             "README.md": {
               "executable": false,
@@ -103,7 +103,7 @@
             "codex",
             "codex-2nd"
           ],
-          "commit": "9b89b9f6587d2c287845d4fd539f927a6e17ae42",
+          "commit": "6a9cb939daf2f74a311960b512f8c8fd4f565ffc",
           "files": {
             "README.md": {
               "executable": false,
@@ -125,7 +125,7 @@
             "codex",
             "codex-2nd"
           ],
-          "commit": "9b89b9f6587d2c287845d4fd539f927a6e17ae42",
+          "commit": "6a9cb939daf2f74a311960b512f8c8fd4f565ffc",
           "files": {
             "README.md": {
               "executable": false,
@@ -143,7 +143,7 @@
             "codex",
             "codex-2nd"
           ],
-          "commit": "9b89b9f6587d2c287845d4fd539f927a6e17ae42",
+          "commit": "6a9cb939daf2f74a311960b512f8c8fd4f565ffc",
           "files": {
             "README.md": {
               "executable": false,
@@ -165,7 +165,7 @@
             "codex",
             "codex-2nd"
           ],
-          "commit": "9b89b9f6587d2c287845d4fd539f927a6e17ae42",
+          "commit": "6a9cb939daf2f74a311960b512f8c8fd4f565ffc",
           "files": {
             "README.md": {
               "executable": false,
@@ -183,7 +183,7 @@
             "codex",
             "codex-2nd"
           ],
-          "commit": "9b89b9f6587d2c287845d4fd539f927a6e17ae42",
+          "commit": "6a9cb939daf2f74a311960b512f8c8fd4f565ffc",
           "files": {
             "README.md": {
               "executable": false,
@@ -213,7 +213,7 @@
             "codex",
             "codex-2nd"
           ],
-          "commit": "9b89b9f6587d2c287845d4fd539f927a6e17ae42",
+          "commit": "6a9cb939daf2f74a311960b512f8c8fd4f565ffc",
           "files": {
             "README.md": {
               "executable": false,
@@ -291,7 +291,7 @@
             "codex",
             "codex-2nd"
           ],
-          "commit": "9b89b9f6587d2c287845d4fd539f927a6e17ae42",
+          "commit": "6a9cb939daf2f74a311960b512f8c8fd4f565ffc",
           "files": {
             "README.md": {
               "executable": false,
@@ -429,7 +429,7 @@
             "codex",
             "codex-2nd"
           ],
-          "commit": "9b89b9f6587d2c287845d4fd539f927a6e17ae42",
+          "commit": "6a9cb939daf2f74a311960b512f8c8fd4f565ffc",
           "files": {
             "README.md": {
               "executable": false,
@@ -451,7 +451,7 @@
             "codex",
             "codex-2nd"
           ],
-          "commit": "9b89b9f6587d2c287845d4fd539f927a6e17ae42",
+          "commit": "6a9cb939daf2f74a311960b512f8c8fd4f565ffc",
           "files": {
             "README.md": {
               "executable": false,
@@ -469,7 +469,7 @@
             "codex",
             "codex-2nd"
           ],
-          "commit": "9b89b9f6587d2c287845d4fd539f927a6e17ae42",
+          "commit": "6a9cb939daf2f74a311960b512f8c8fd4f565ffc",
           "files": {
             "README.md": {
               "executable": false,
@@ -477,7 +477,7 @@
             },
             "SKILL.md": {
               "executable": false,
-              "sha256": "bf91710509508c6f3591994fb81b2bd35f5af5b4c06c56526df629d757df643c"
+              "sha256": "903ecd6e0601102912e5633404507e43fbb699d7c8b05800825916cb1322b8a9"
             },
             "references/swift.md": {
               "executable": false,
@@ -569,11 +569,11 @@
             },
             "templates/tools/build_changelog.py": {
               "executable": false,
-              "sha256": "7ffa970fdd6841d81d3cc21841d1d88c41997fe5ffc841395b794989a42afd77"
+              "sha256": "9f430c4ab910749023ef97471ed426cc48dc32481aea7d5c8f48db4f29ee9ebe"
             },
             "templates/tools/test_build_changelog.py": {
               "executable": false,
-              "sha256": "af9e0357c5b59fda3febbda433a999b5b0788c55d59a966793d4c9fb083c944b"
+              "sha256": "bf818160c5009eb51f729a1c0114a5fc4287c8fbbe0060ae3770e11ad80fe24e"
             },
             "templates/versioning/beta.md": {
               "executable": false,
@@ -595,7 +595,7 @@
             "codex",
             "codex-2nd"
           ],
-          "commit": "9b89b9f6587d2c287845d4fd539f927a6e17ae42",
+          "commit": "6a9cb939daf2f74a311960b512f8c8fd4f565ffc",
           "files": {
             "README.md": {
               "executable": false,
@@ -613,7 +613,7 @@
             "codex",
             "codex-2nd"
           ],
-          "commit": "9b89b9f6587d2c287845d4fd539f927a6e17ae42",
+          "commit": "6a9cb939daf2f74a311960b512f8c8fd4f565ffc",
           "files": {
             "README.md": {
               "executable": false,
@@ -631,7 +631,7 @@
             "codex",
             "codex-2nd"
           ],
-          "commit": "9b89b9f6587d2c287845d4fd539f927a6e17ae42",
+          "commit": "6a9cb939daf2f74a311960b512f8c8fd4f565ffc",
           "files": {
             "README.md": {
               "executable": false,
@@ -649,7 +649,7 @@
             "codex",
             "codex-2nd"
           ],
-          "commit": "9b89b9f6587d2c287845d4fd539f927a6e17ae42",
+          "commit": "6a9cb939daf2f74a311960b512f8c8fd4f565ffc",
           "files": {
             "README.md": {
               "executable": false,
@@ -675,7 +675,7 @@
             "codex",
             "codex-2nd"
           ],
-          "commit": "9b89b9f6587d2c287845d4fd539f927a6e17ae42",
+          "commit": "6a9cb939daf2f74a311960b512f8c8fd4f565ffc",
           "files": {
             "README.md": {
               "executable": false,

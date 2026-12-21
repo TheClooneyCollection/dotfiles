@@ -15,7 +15,7 @@ CONFIG = ROOT/'tools/build_changelog.json'
 PATTERN = re.compile(r'^(feat|fix)(?:\([^)]*\))?(!?):\s+(.+)$')
 SCHEMES = ('beta', 'semver', 'calver')
 DEFAULTS = dict(scheme='beta', notes_dir='docs/development/changelog-notes', legacy_minor_entries=0,
-                outputs=dict(markdown='CHANGELOG.md'))
+                baseline=None, outputs=dict(markdown='CHANGELOG.md'))
 OUTPUTS = ('json', 'markdown', 'version_file')
 
 
@@ -23,22 +23,36 @@ OUTPUTS = ('json', 'markdown', 'version_file')
 #         `legacy` entries predate patch releases and each bump MINOR.
 # semver: vMAJOR.MINOR.PATCH. Like beta, and a `!` subject (feat!: ...) bumps MAJOR.
 # calver: releases are dated tags chosen by hand, so entries carry only their date.
-def build(records, notes, scheme='beta', legacy=0):
+# baseline: {"version": "v1.0.0", "through": "<subject>"}. Commits up to and including the first
+#         commit with that subject all belong to the baseline version; later commits bump from it.
+def build(records, notes, scheme='beta', legacy=0, baseline=None):
     entries = []
     major = minor = patch = 0
-    for subject, date in records:
+    cut = -1
+    if baseline:
+        subjects = [subject for subject, _ in records]
+        if baseline['through'] not in subjects:
+            raise ValueError('baseline commit not found: '+baseline['through'])
+        cut = subjects.index(baseline['through'])
+        major, minor, patch = map(int, baseline['version'].lstrip('v').split('.'))
+    for index, (subject, date) in enumerate(records):
         match = PATTERN.match(subject)
         if not match:
             continue
         kind, breaking, fallback = match.groups()
-        if scheme == 'semver' and breaking:
+        if index <= cut:
+            pass
+        elif scheme == 'semver' and breaking:
             major, minor, patch = major+1, 0, 0
         elif kind == 'feat' or (scheme == 'beta' and len(entries) < legacy):
             minor, patch = minor+1, 0
         else:
             patch += 1
         note = notes.get(subject, {})
-        entry = {} if scheme == 'calver' else dict(version=f'v{major}.{minor}.{patch}')
+        if index <= cut:
+            entry = {} if scheme == 'calver' else dict(version=baseline['version'])
+        else:
+            entry = {} if scheme == 'calver' else dict(version=f'v{major}.{minor}.{patch}')
         entry.update(date=date, kind=kind, title=note.get('title', fallback), details=note.get('details', []))
         entries.append(entry)
     return dict(version=None if scheme == 'calver' else f'v{major}.{minor}.{patch}', count=len(entries),
@@ -143,7 +157,8 @@ def outputs():
     has_commits = subprocess.run(['git','rev-parse','--verify','-q','HEAD'], cwd=ROOT, capture_output=True).returncode == 0
     log = subprocess.check_output(['git','log','--first-parent','--reverse','--date=short','--format=%s%x1f%ad'], cwd=ROOT, text=True) if has_commits else ''
     records = [line.rsplit('\x1f',1) for line in log.splitlines() if '\x1f' in line]
-    data = build(records, read_notes(ROOT/settings['notes_dir']), settings['scheme'], settings['legacy_minor_entries'])
+    data = build(records, read_notes(ROOT/settings['notes_dir']), settings['scheme'], settings['legacy_minor_entries'],
+                 settings['baseline'])
     targets = settings['outputs']
     result = {}
     if targets.get('json'):
