@@ -8,8 +8,12 @@ input=$(cat)
 
 cwd=$(echo "$input" | jq -r '.workspace.current_dir // .cwd')
 model=$(echo "$input" | jq -r '.model.display_name // ""')
-ctx_used=$(echo "$input" | jq -r '.context_window.total_input_tokens // empty')
-ctx_size=$(echo "$input" | jq -r '.context_window.context_window_size // empty')
+# Tokens in the current context. Do not derive this from used_percentage:
+# that is measured against the effective window (e.g. 250k), while
+# context_window_size reports the model maximum (e.g. 1M).
+ctx_used=$(echo "$input" | jq -r '
+  .context_window.current_usage // empty
+  | (.input_tokens // 0) + (.cache_creation_input_tokens // 0) + (.cache_read_input_tokens // 0)')
 ctx_pct=$(echo "$input" | jq -r '.context_window.used_percentage // empty')
 session_id=$(echo "$input" | jq -r '.session_id // ""')
 session_tokens=$(echo "$input" | jq -r '
@@ -37,22 +41,14 @@ fi
 
 # context usage
 ctx_part=""
-if [ -n "$ctx_pct" ] && [ -n "$ctx_size" ]; then
+if [ -n "$ctx_pct" ] && [ -n "$ctx_used" ]; then
   pct_int=$(printf "%.0f" "$ctx_pct")
-  ctx_used_derived=$(( ctx_size * pct_int / 100 ))
-  if [ "$ctx_used_derived" -ge 1000000 ]; then
-    ctx_used_str="$(( ctx_used_derived / 1000000 ))M"
-  elif [ "$ctx_used_derived" -ge 1000 ]; then
-    ctx_used_str="$(( ctx_used_derived / 1000 ))k"
+  if [ "$ctx_used" -ge 1000000 ]; then
+    ctx_used_str="$(( ctx_used / 1000000 ))M"
+  elif [ "$ctx_used" -ge 1000 ]; then
+    ctx_used_str="$(( ctx_used / 1000 ))k"
   else
-    ctx_used_str="$ctx_used_derived"
-  fi
-  if [ "$ctx_size" -ge 1000000 ]; then
-    ctx_size_str="$(( ctx_size / 1000000 ))M"
-  elif [ "$ctx_size" -ge 1000 ]; then
-    ctx_size_str="$(( ctx_size / 1000 ))k"
-  else
-    ctx_size_str="$ctx_size"
+    ctx_used_str="$ctx_used"
   fi
   if [ "$pct_int" -ge 65 ]; then
     ctx_color="\033[0;31m"
@@ -61,7 +57,7 @@ if [ -n "$ctx_pct" ] && [ -n "$ctx_size" ]; then
   else
     ctx_color="\033[0;32m"
   fi
-  ctx_part=$(printf " ${ctx_color}ctx:%s/%s %s%%\033[0m" "$ctx_used_str" "$ctx_size_str" "$pct_int")
+  ctx_part=$(printf " ${ctx_color}ctx:%s %s%%\033[0m" "$ctx_used_str" "$pct_int")
 fi
 
 # daily token usage bar
