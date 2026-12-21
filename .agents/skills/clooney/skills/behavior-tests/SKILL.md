@@ -12,7 +12,7 @@ Language specifics: Swift in [swift.md](swift.md). For other languages, map each
 - **Inject capabilities, not objects.** Each dependency is one function for one capability: `listFiles`, `download`, `upload`, `readToken`, `now`. Group them in a plain record (`Dependencies`) when several travel together. Reach for an interface only when the language makes functions awkward, and then keep it to the capabilities used.
 - **Each unit takes only what it uses.** A repository takes the client functions it calls; a view model takes the repository methods it calls, passed as functions. Narrow parameters keep test setup to the lines that matter.
 - **One composition root.** Real implementations are wired in exactly one place (`Dependencies.live(...)`, `main`, the app entry point). Everything below it is pure wiring-free code.
-- **Inject the world.** Time, randomness, IDs, file system, network, environment and threads/schedulers all come in as dependencies. Tests advance an injected clock and never sleep.
+- **Inject the world.** File system, network, environment and threads/schedulers come in as dependencies; time, randomness and IDs do too whenever a test needs to control them. Tests advance an injected clock and never sleep.
 
 ## Test doubles
 

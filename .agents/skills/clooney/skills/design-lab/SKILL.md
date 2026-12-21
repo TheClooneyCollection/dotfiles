@@ -14,7 +14,8 @@ The lab answers "which direction?" before any real code. Its output is a decisio
 - **Never overwrite a reviewed version.** A revision is a new folder next to the old one (`x-r2`, `x-r3`, `paper-contrast-a/b/c`, `dark-aurora`, `dark-indigo`). The user compares against what they saw.
 - **Phone first.** Check every page at 390px: one column, no horizontal scroll. Every mockup in light and dark unless it is declared single-scheme. Record body and label contrast ratios (aim for 7:1 body text) in each round's notes.
 - **Verdicts are the user's words.** Badges: Loved, Approved, To review, To pick, Not picked, Dropped, On hold. Never mark anything approved, picked or dropped unless the user said so; quote them in the note. If a verdict is ambiguous ("aurora indigo": one palette or two?), confirm before recording it.
-- **Image rounds.** Unless the user gives an art direction, let the model choose and vary styles. Save every prompt in `prompts.json`. No text, logos, trademarks or personal details in images. Note the target crop ratio (e.g. 100:56) and check each image in that crop. Record each rejected round with the user's reason ("too close to X's style") so the next round avoids it.
+- **Image rounds.** Unless the user gives an art direction, let the model choose and vary styles. After two unpicked rounds, stop and ask the user for direction instead of generating more. Save every prompt in `prompts.json`. No text, logos, trademarks or personal details in images. Note the target crop ratio (e.g. 100:56) and check each image in that crop. Record each rejected round with the user's reason ("too close to X's style") so the next round avoids it.
+- **Inspiration, not copies.** When the user points at a reference style, ask what to keep from it; a round that copies the reference gets rejected.
 - **In an agent chain:** the main relays verdicts as notices and revision asks as requests; answer each revision round with one batched reply holding all links.
 
 ## Ops
@@ -26,11 +27,3 @@ The lab answers "which direction?" before any real code. Its output is a decisio
 5. **Record each verdict** in the gallery badge, the index row and the plan doc in the same step. Done: the three agree.
 6. **Finalists view** once most items have verdicts: only final picks, no before or unpicked versions, plus a compare mode (same page across all finalists, light/dark, desktop/phone) for choosing a default. Done: linked from the gallery top and the index.
 7. **Close out.** Write the decisions in the plan doc, mark everything else Not picked or On hold with the reason, and hand the agreed plan to implementation. Done: no row is left "waiting" without saying what it waits for.
-
-## Failure modes seen
-
-- **Stale cache hid new rows.** The fix is the no-store server; never serve the lab with a caching server.
-- **The index showed only one kind of experiment.** Image rounds and mockups both need rows; nothing reviewed may exist only in chat.
-- **A "kept" verdict assumed from silence.** Without the user's words it stays To review.
-- **Copying instead of taking inspiration.** When the user points at a reference style, ask what to keep from it; a round that copies the reference gets rejected.
-- **Agents left to decide the art direction** produced rounds nobody picked. After two unpicked rounds, stop and ask the user for direction instead of generating more.

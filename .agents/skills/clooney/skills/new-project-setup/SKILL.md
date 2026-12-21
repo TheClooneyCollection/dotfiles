@@ -65,4 +65,4 @@ Report the path, the choices made and the first commit hash.
 
 ## Maintaining the changelog tools
 
-`templates/tools/` and `templates/scripts/` hold the canonical changelog builder; projects vendor copies. After changing them here, copy them into projects that use them (StoneAge keeps its own settings in `tools/build_changelog.json` and its own extra tests in `tools/test_changelog_history.py`) and run each project's `python3 tools/test_build_changelog.py` and `python3 tools/build_changelog.py --check`.
+`templates/tools/` and `templates/scripts/` hold the canonical changelog builder; projects vendor copies. After changing them here, copy them into projects that use them, keeping each project's own `tools/build_changelog.json` and any extra tests it added, and run each project's `python3 tools/test_build_changelog.py` and `python3 tools/build_changelog.py --check`.

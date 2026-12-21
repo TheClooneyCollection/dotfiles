@@ -10,7 +10,7 @@ A brief of what changed since your last message, in a fixed shape that brings th
 
 - Covers only what changed since your last message.
 - Gives what landed and the state now, then pending or blocked work, then a decision question with options when needed.
-- Omits empty parts and keeps each part to one or two sentences.
+- Omits empty parts and keeps each part to what you need to act on.
 - Leaves out messages you can already read, tool narration, preambles and closings.
 - Keeps immediate questions about what the agent is doing or why it is slow separate from a catch-up.
 
