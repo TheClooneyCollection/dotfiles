@@ -41,6 +41,16 @@ class ChangelogTest(unittest.TestCase):
     def test_legacy_fixes_keep_minor_numbers(self):
         result=build([('feat: A','d'),('fix: B','d'),('fix: C','d')],{},legacy=2)
         self.assertEqual([e['version'] for e in reversed(result['entries'])],['v0.1.0','v0.2.0','v0.2.1'])
+    def test_breaking_subject_of_any_type_bumps_major_and_is_listed(self):
+        records=[('feat: A','d'),('refactor(core)!: Drop old API','d'),('chore!: Rename','d'),('refactor: tidy','d'),('fix!: B','d')]
+        result=build(records,{},scheme='semver')
+        self.assertEqual([(e['kind'],e['version']) for e in reversed(result['entries'])],
+                         [('feat','v0.1.0'),('refactor','v1.0.0'),('chore','v2.0.0'),('fix','v3.0.0')])
+        self.assertEqual((result['count'],result['feature_count'],result['fix_count']),(4,1,1))
+        self.assertIn('`v1.0.0` · d · Refactor',render_markdown(result))
+    def test_beta_treats_another_types_breaking_subject_as_a_feature(self):
+        result=build([('fix: A','d'),('refactor!: B','d'),('fix!: C','d')],{})
+        self.assertEqual([e['version'] for e in reversed(result['entries'])],['v0.0.1','v0.1.0','v0.1.1'])
     def test_baseline_version_covers_commits_through_the_marked_one(self):
         records=[('feat: A','d'),('chore: lock','d'),('fix: B','d'),('feat: C','d')]
         result=build(records,{},scheme='semver',baseline=dict(version='v1.0.0',through='chore: lock'))

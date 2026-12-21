@@ -12,16 +12,18 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG = ROOT/'tools/build_changelog.json'
-PATTERN = re.compile(r'^(feat|fix)(?:\([^)]*\))?(!?):\s+(.+)$')
+PATTERN = re.compile(r'^([a-z]+)(?:\([^)]*\))?(!?):\s+(.+)$')
+KINDS = dict(feat='Feature', fix='Fix')
 SCHEMES = ('beta', 'semver', 'calver')
 DEFAULTS = dict(scheme='beta', notes_dir='docs/development/changelog-notes', legacy_minor_entries=0,
                 baseline=None, outputs=dict(markdown='CHANGELOG.md'))
 OUTPUTS = ('json', 'markdown', 'version_file')
 
 
-# beta:   v0.MINOR.PATCH. feat bumps MINOR and resets PATCH, fix bumps PATCH. The first
-#         `legacy` entries predate patch releases and each bump MINOR.
-# semver: vMAJOR.MINOR.PATCH. Like beta, and a `!` subject (feat!: ...) bumps MAJOR.
+# Entries are feat and fix commits plus any commit with a `!` subject (refactor!: ...).
+# beta:   v0.MINOR.PATCH. feat bumps MINOR and resets PATCH, fix bumps PATCH, and another
+#         type's `!` bumps MINOR like a feat. The first `legacy` entries each bump MINOR.
+# semver: vMAJOR.MINOR.PATCH. Like beta, and a `!` subject of any type bumps MAJOR.
 # calver: releases are dated tags chosen by hand, so entries carry only their date.
 # baseline: {"version": "v1.0.0", "through": "<subject>"}. Commits up to and including the first
 #         commit with that subject all belong to the baseline version; later commits bump from it.
@@ -40,11 +42,13 @@ def build(records, notes, scheme='beta', legacy=0, baseline=None):
         if not match:
             continue
         kind, breaking, fallback = match.groups()
+        if kind not in KINDS and not breaking:
+            continue
         if index <= cut:
             pass
         elif scheme == 'semver' and breaking:
             major, minor, patch = major+1, 0, 0
-        elif kind == 'feat' or (scheme == 'beta' and len(entries) < legacy):
+        elif kind != 'fix' or (scheme == 'beta' and len(entries) < legacy):
             minor, patch = minor+1, 0
         else:
             patch += 1
@@ -117,7 +121,7 @@ def render_markdown(data):
         lines += ['No feature or fix commits yet.']
     for entry in data['entries']:
         meta = [f"`{entry['version']}`"] if 'version' in entry else []
-        meta += [entry['date'], 'Feature' if entry['kind'] == 'feat' else 'Fix']
+        meta += [entry['date'], KINDS.get(entry['kind'], entry['kind'].capitalize())]
         lines += ['## '+entry['title'].replace('\n', ' '), '', ' · '.join(meta), '']
         lines += ['- '+detail.replace('\n', '\n  ') for detail in entry['details']]
         if entry['details']:

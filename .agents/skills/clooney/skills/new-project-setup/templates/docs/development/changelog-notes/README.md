@@ -1,6 +1,6 @@
 # Changelog notes
 
-Every `feat` and `fix` commit adds its own note file in this folder, `<YYYYMMDDTHHMMSSZ>-<slug>.md` (UTC timestamp, lowercase ASCII slug). One file per commit keeps parallel branches free of changelog conflicts. `tools/build_changelog.py` builds `CHANGELOG.md` from the first-parent history of `main`, using the note's title and bullets, or the commit subject when a commit has no note.
+Every `feat` and `fix` commit, and any commit with a `!` subject, adds its own note file in this folder, `<YYYYMMDDTHHMMSSZ>-<slug>.md` (UTC timestamp, lowercase ASCII slug). One file per commit keeps parallel branches free of changelog conflicts. `tools/build_changelog.py` builds `CHANGELOG.md` from the first-parent history of `main`, using the note's title and bullets, or the commit subject when a commit has no note.
 
 ```markdown
 ---
