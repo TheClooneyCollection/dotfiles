@@ -147,6 +147,14 @@
       },
       {
         "collection": "clooney",
+        "link": ".claude/skills/vet-app-install",
+        "path": "skills/vet-app-install",
+        "skill": "vet-app-install",
+        "source": ".agents/skills/clooney/skills/vet-app-install",
+        "symlink_target": "../../.agents/skills/clooney/skills/vet-app-install"
+      },
+      {
+        "collection": "clooney",
         "link": ".claude/skills/wrap-up",
         "path": "skills/wrap-up",
         "skill": "wrap-up",
@@ -349,6 +357,14 @@
       },
       {
         "collection": "clooney",
+        "link": ".codex/skills/vet-app-install",
+        "path": "skills/vet-app-install",
+        "skill": "vet-app-install",
+        "source": ".agents/skills/clooney/skills/vet-app-install",
+        "symlink_target": "../../.agents/skills/clooney/skills/vet-app-install"
+      },
+      {
+        "collection": "clooney",
         "link": ".codex/skills/wrap-up",
         "path": "skills/wrap-up",
         "skill": "wrap-up",
@@ -548,6 +564,14 @@
         "skill": "tmux-workspace",
         "source": ".agents/skills/clooney/skills/tmux-workspace",
         "symlink_target": "../../.agents/skills/clooney/skills/tmux-workspace"
+      },
+      {
+        "collection": "clooney",
+        "link": ".codex-2nd/skills/vet-app-install",
+        "path": "skills/vet-app-install",
+        "skill": "vet-app-install",
+        "source": ".agents/skills/clooney/skills/vet-app-install",
+        "symlink_target": "../../.agents/skills/clooney/skills/vet-app-install"
       },
       {
         "collection": "clooney",
