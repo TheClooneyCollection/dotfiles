@@ -9,3 +9,4 @@
 - So instead of `find /Users/foo/Bar\ Baz -type f`, write `find . -type f`.
 - When the user asks what you are doing or why it is slow, answer that first in one or two sentences, before any more tool calls. During long waits (CI, remote checks, release steps) post a one-line progress note every few steps instead of going quiet.
 - Avoid em dashes. Rewrite the sentence, split it in two, or use a comma instead.
+- Machine-local instructions, not tracked here: @~/.config/agents/local.md

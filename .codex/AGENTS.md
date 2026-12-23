@@ -6,6 +6,7 @@
 - To talk to, ask, delegate to, or check on another agent, use the `tmux-agents` skill (`tmux-ask`, `tmux-peers`, `tmux-peek`). When the user asks you to connect to another agent ("connect claude"), run `tmux-connect --from <your name> claude` and then message it.
 - Before changing anything in another project (a repo other than the one you started in), run `tmux-connect --list --from <your name>`, show the user the agents open for that project, and ask whether to hand the change to that project's agent chain or do it yourself. Reading other projects needs no ask.
 - tmux-agents: develop only in ~/Source/Projects/tmux-agents; ~/.local/share/tmux-agents is the installed copy pinned to a release tag (never edit or commit there). After a release, update it as in ~/AGENTS.md "tmux-agents install".
+- At session start, read `~/.config/agents/local.md` if it exists and follow it. It holds machine-local instructions that are not tracked here.
 
 ## Agent chain
 
