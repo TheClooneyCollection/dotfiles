@@ -265,3 +265,6 @@ __pycache__/
 !/.claude/skills/tmux-workspace
 !/.codex/skills/tmux-workspace
 !/.codex-2nd/skills/tmux-workspace
+
+# Generated Spacemacs environment snapshots hold machine details
+.spacemacs.env
