@@ -10,3 +10,4 @@
 - When the user asks what you are doing or why it is slow, answer that first in one or two sentences, before any more tool calls. During long waits (CI, remote checks, release steps) post a one-line progress note every few steps instead of going quiet.
 - Avoid em dashes. Rewrite the sentence, split it in two, or use a comma instead.
 - Machine-local instructions, not tracked here: @~/.config/agents/local.md
+- At session start, check that `~/.config/agents/local.md` exists. If it does not exist or is a broken link, tell the user once that the machine-local instructions are missing and need their setup script.
