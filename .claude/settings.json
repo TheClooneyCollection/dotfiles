@@ -42,6 +42,7 @@
     ]
   },
   "model": "opus",
+  "cleanupPeriodDays": 400,
   "skillOverrides": {
     "artifact-capabilities": "off",
     "artifact-design": "off",
