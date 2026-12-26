@@ -67,6 +67,14 @@
       },
       {
         "collection": "clooney",
+        "link": ".claude/skills/collaborated-machine-cleanup",
+        "path": "skills/collaborated-machine-cleanup",
+        "skill": "collaborated-machine-cleanup",
+        "source": ".agents/skills/clooney/skills/collaborated-machine-cleanup",
+        "symlink_target": "../../.agents/skills/clooney/skills/collaborated-machine-cleanup"
+      },
+      {
+        "collection": "clooney",
         "link": ".claude/skills/design-lab",
         "path": "skills/design-lab",
         "skill": "design-lab",
@@ -277,6 +285,14 @@
       },
       {
         "collection": "clooney",
+        "link": ".codex/skills/collaborated-machine-cleanup",
+        "path": "skills/collaborated-machine-cleanup",
+        "skill": "collaborated-machine-cleanup",
+        "source": ".agents/skills/clooney/skills/collaborated-machine-cleanup",
+        "symlink_target": "../../.agents/skills/clooney/skills/collaborated-machine-cleanup"
+      },
+      {
+        "collection": "clooney",
         "link": ".codex/skills/design-lab",
         "path": "skills/design-lab",
         "skill": "design-lab",
@@ -484,6 +500,14 @@
         "skill": "catch-up",
         "source": ".agents/skills/clooney/skills/catch-up",
         "symlink_target": "../../.agents/skills/clooney/skills/catch-up"
+      },
+      {
+        "collection": "clooney",
+        "link": ".codex-2nd/skills/collaborated-machine-cleanup",
+        "path": "skills/collaborated-machine-cleanup",
+        "skill": "collaborated-machine-cleanup",
+        "source": ".agents/skills/clooney/skills/collaborated-machine-cleanup",
+        "symlink_target": "../../.agents/skills/clooney/skills/collaborated-machine-cleanup"
       },
       {
         "collection": "clooney",

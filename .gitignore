@@ -45,6 +45,7 @@ __pycache__/
 !/.claude/skills/agents-usage
 !/.claude/skills/vet-app-install
 !/.claude/skills/tiny-slice
+!/.claude/skills/collaborated-machine-cleanup
 !/.claude/skills/behavior-tests
 !/.claude/skills/agent-pool
 !/.claude/skills/new-project-setup
@@ -82,6 +83,7 @@ __pycache__/
 !/.codex/skills/agent-docs
 !/.codex/skills/maintain-skills
 !/.codex/skills/tiny-slice
+!/.codex/skills/collaborated-machine-cleanup
 !/.codex/skills/behavior-tests
 !/.codex/skills/agent-pool
 !/.codex/skills/new-project-setup
@@ -121,6 +123,7 @@ __pycache__/
 !/.codex-2nd/skills/agent-docs
 !/.codex-2nd/skills/maintain-skills
 !/.codex-2nd/skills/tiny-slice
+!/.codex-2nd/skills/collaborated-machine-cleanup
 !/.codex-2nd/skills/behavior-tests
 !/.codex-2nd/skills/agent-pool
 !/.codex-2nd/skills/new-project-setup
