@@ -2,7 +2,7 @@
 
 Notes for AI agents working in this dotfiles repo.
 
-Claude also loads this file in every project under `~`. The rules just below apply only to the dotfiles repo, and a project's own AGENTS.md wins. The sections after them are steps that other projects point to.
+Claude also loads this file in every project under `~`. The rules just below apply only to the dotfiles repo, and a project's own AGENTS.md wins. The section after them points to steps other projects need.
 
 - The Git repo root is `~/`. Dotfile directories like `.emacs.d/` are tracked subdirectories, not separate repos.
 - Run shell and Git commands from the current working directory with relative paths. Do not use `git -C` or absolute paths in commands.
@@ -15,20 +15,7 @@ Claude also loads this file in every project under `~`. The rules just below app
 - Do not imply semver meaning in release numbers. They are chronological snapshot labels for this dotfiles repo.
 - Keep docs concise and practical. Add local workflow notes where future agents are likely to make the same mistake.
 
-## Own skills
+## Steps other projects point to
 
-- The user's own skills live in `~/Source/Projects/skills` (https://github.com/TheClooneyCollection/skills). `.agents/skills/clooney/` is a vendored copy; never edit it.
-- Change a skill there and push to `main`. Then always update it here in the same task, without asking: `.bin/skill-manager update --source clooney` (plus `import --source clooney skills/<name>` and its three `.gitignore` link lines for a new skill), and commit. It tracks latest `main`; do not pin `--ref`.
-- `maintain-skills` stays in `.agents/skills/local/` because it drives `.bin/skill-manager`.
-
-## tmux-agents install
-
-- tmux-agents is developed in `~/Source/Projects/tmux-agents`. `~/.local/share/tmux-agents` is the installed copy: a clean clone of https://github.com/TheClooneyCollection/tmux-agents checked out detached at the newest commit under test (`dev` or a mission branch, fetched as soon as it is committed). After a release it moves to the tag only if nothing newer is installed. It is not tracked by dotfiles; never edit or commit in it.
-- After each tmux-agents release, the agent that released it updates the installed copy (these `git -C` commands are the user's explicit exception to the no-`git -C` rule):
-  1. `git -C ~/.local/share/tmux-agents fetch --tags`
-  2. `git -C ~/.local/share/tmux-agents checkout vX.Y.Z`
-  3. `cd ~/.local/share/tmux-agents && ./install.sh`. Checkout alone leaves the copied Codex rules (`~/.codex/rules`, `~/.codex-2nd/rules`) stale; `install.sh` refreshes them.
-  4. Commit the refreshed `.codex/rules` and `.codex-2nd/rules` here: `chore(tmux-agents): update rules to vX.Y.Z`.
-  5. `tmux-agents --chip-layout on`
-- Roll back by checking out the previous tag the same way, then rerun `install.sh`.
-- After each tmux-agents release, add a timeline entry for it on the blog (blog.clooney.io), using the tagged commit's time.
+- Before changing one of the user's own skills, read `~/docs/own-skills.md` (where they live, pushing, updating the vendored copy here).
+- After each tmux-agents release, the agent that released it reads `~/docs/tmux-agents-install.md` and follows it: update the installed copy, refresh and commit the Codex rules, add the blog timeline entry. Read it too before touching `~/.local/share/tmux-agents`.
