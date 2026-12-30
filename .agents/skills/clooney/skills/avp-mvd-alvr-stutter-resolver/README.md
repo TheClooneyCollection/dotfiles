@@ -26,6 +26,6 @@ A dedicated router near the play space, PC and Mac wired to it, Vision Pro on it
 
 ## Needs
 
-macOS. Some commands need `sudo`; the agent gives you a line to paste in your own terminal and never asks for your password.
+macOS. The agent uses sudo only for the read-only `wdutil info` check. If it needs a password, you run the same check in your own terminal and save the output. The agent never asks for your password or changes system or network settings.
 
 Agent instructions: [SKILL.md](SKILL.md).

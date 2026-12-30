@@ -5,7 +5,9 @@ description: Audit and fix Apple Vision Pro streaming stutter for Mac Virtual Di
 
 Apple devices share one radio between the router channel and AWDL (peer-to-peer, which MVD uses). When the two differ, the radio time-slices and streams stutter; a clean channel alone does not fix it. Audit the whole setup, not only the channel: run every step, then report each item as OK or as an issue with its fix, against the target layout below.
 
-**Root commands.** Try `sudo -n <cmd>` first. If it wants a password, give the user one line to paste in a separate terminal that writes to an absolute path you can read (your scratchpad or temp dir), e.g. `sudo wdutil info > <dir>/wdutil.txt`, wait for "done", then read the file. Never ask for the password; `!`-prefixed in-session commands cannot take one either.
+**Read-only audit.** Recommend fixes for the user to apply. Never change system or network settings. Do not run `wdutil log`, `wdutil diagnose`, `networksetup -set*` or `defaults write`.
+
+**Root allowlist.** The only read-only command allowed as root is `wdutil info`. Run only `sudo -n wdutil info`. Never run any other command with sudo. If a password is required, the same allowlist applies to the user's paste line. Give them only `sudo wdutil info > "<dir>/wdutil.txt"` for a separate terminal, replacing `<dir>` with an absolute path to a private temporary directory you can read. Wait for "done", then read the file. Never ask for the password.
 
 1. **Mac Wi-Fi link.** `system_profiler SPAirPortDataType`: channel, width, PHY mode, country code. Done: the Mac's channel and router are known.
 2. **AWDL schedule (root).** `wdutil info`: Wi-Fi `Channel`, `CCA`, `RSSI`, `Noise`; AWDL `Channel Sequence`. Done: you know whether any slot differs from the router channel.
