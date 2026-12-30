@@ -24,6 +24,33 @@ function jump(panel, anchor) {
     else panel.scroll.scrollTop = target.offsetTop - panel.article.offsetTop;
   }
 }
+function buildTree(parent, nodes) {
+  for (const node of nodes) {
+    if (node.children) {
+      const folder = document.createElement('details');
+      const summary = document.createElement('summary');
+      summary.textContent = node.name;
+      folder.append(summary);
+      buildTree(folder, node.children);
+      parent.append(folder);
+    } else {
+      const button = document.createElement('button');
+      button.textContent = node.name;
+      button.dataset.id = node.id;
+      button.onclick = () => render(panels[0], node.id);
+      parent.append(button);
+    }
+  }
+}
+function revealFile(id) {
+  $('nav [aria-current]')?.removeAttribute('aria-current');
+  const button = $('nav button[data-id="' + id + '"]');
+  button.setAttribute('aria-current', 'true');
+  for (let folder = button.parentElement; folder.tagName === 'DETAILS'; folder = folder.parentElement) {
+    folder.open = true;
+  }
+  button.scrollIntoView({block:'nearest', inline:'nearest'});
+}
 async function render(panel, id, anchor = '') {
   const generation = ++panel.generation;
   const doc = catalog.docs.find(item => item.id === id);
@@ -85,7 +112,7 @@ async function render(panel, id, anchor = '') {
     if (panel.scroll) panel.scroll.scrollTop = 0;
     if (anchor) jump(panel, anchor);
     if (catalog.mode === 'files') {
-      document.querySelectorAll('nav button').forEach(button => button.setAttribute('aria-current', String(button.dataset.id === id)));
+      revealFile(id);
       history.replaceState(null,'', '#doc=' + id + (anchor ? '&anchor=' + encodeURIComponent(anchor) : ''));
     }
     status('Read from disk on refresh · External links and images stay offline');
@@ -119,10 +146,7 @@ function makePanel(index) {
     $('#mode').textContent = catalog.mode === 'files' ? 'Files' : 'Versions';
     document.body.classList.toggle('versions',catalog.mode==='versions');
     panels = Array.from({length:catalog.mode==='versions'?catalog.docs.length:1},(_,i)=>makePanel(i));
-    catalog.docs.forEach(doc=>{
-      const button=document.createElement('button');button.textContent=doc.label;button.dataset.id=doc.id;
-      button.onclick=()=>render(panels[0],doc.id);$('nav').append(button);
-    });
+    if (catalog.mode === 'files') buildTree($('nav'), catalog.tree);
     const hash = new URLSearchParams(location.hash.slice(1));
     await Promise.all(panels.map((panel,i)=>render(panel, (catalog.mode === 'files' && i===0 && catalog.docs.some(d=>d.id===hash.get('doc'))) ? hash.get('doc') : catalog.docs[i].id, i===0 ? hash.get('anchor') || '' : '')));
   } catch(error) {status(error.message);}
