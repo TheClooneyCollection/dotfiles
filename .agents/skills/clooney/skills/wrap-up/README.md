@@ -1,17 +1,17 @@
 # wrap-up
 
-Before you clear or end a session, the agent lists what is worth saving and what is unfinished, so nothing learned gets lost.
+The agent writes a local `HANDOFF.md` before you clear and reads it when you return.
 
-**Why:** Worried about losing the lessons a session taught? No more! This lists what to save and what is unfinished before I clear.
+**Why:** Wrap-up kept asking me what to write to the handoff or memory, which slowed down every clear. Now it writes the handoff itself and gives me a short summary.
 
-**Use it:** say you are about to clear, reset or end the session.
+**Use it:** Say you’re about to clear, reset or end the session. Afterwards, say “cleared, resume please.”
 
 ## What you get
 
-- **Lessons not yet written down:** your corrections, gotchas, decisions and workflows explained only in chat. Each comes with a proposed home (an `AGENTS.md` rule, a doc, a skill or memory) and the exact wording.
-- **What it would skip,** with reasons, so you can overrule.
-- **Numbered choices:** completed work worth recording, unfinished work you could continue, and live state needing attention, including running agents or jobs, worktrees and uncommitted or unpushed changes. Choose what to save, continue or drop; unselected work stays pending.
+- **Before clearing** you see what’s done, what’s next, any warning you need before clearing and confirmation that the handoff is ready. Jobs, agents and Git changes stay as they are.
+- **Lessons** get one follow-up question only if the agent needed your help and would likely repeat the mistake. You can clear without answering. Proposed wording and destinations stay in the handoff until you decide what to save.
+- **On resume** the agent runs the handoff’s setup steps, reports the next step, older pending work and open lessons, then waits for you.
 
-It changes nothing until you pick. Afterward, approved notes go to their agreed homes and anything needed across a clear goes into a local, uncommitted `HANDOFF.md`. Existing content is preserved; entries are removed only when completed, dropped or saved to an approved persistent record, and the empty handoff is deleted.
+The handoff stays untracked in the project root through Git’s local exclude file. If it’s already tracked, the agent flags the conflict and leaves it alone.
 
 Agent instructions: [SKILL.md](SKILL.md).
